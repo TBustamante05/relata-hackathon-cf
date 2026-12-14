@@ -54,8 +54,8 @@ Una vez revisada la plantilla, el investigador exporta el acta en formato Word o
 
 **Acceptance Scenarios**:
 
-1. **Given** una plantilla revisada, **When** el investigador exporta a Word o PDF, **Then** descarga un archivo con los valores vigentes (confirmados o editados) de cada campo.
-2. **Given** campos aún sin confirmar o sin evidencia, **When** el investigador exporta, **Then** el sistema le advierte cuántos quedan pendientes y le permite continuar o volver a revisar.
+1. **Given** una plantilla revisada, **When** el investigador exporta a Word o PDF, **Then** descarga un archivo con los valores vigentes (confirmados o editados) de cada campo; los campos propuestos sin confirmar quedan vacíos.
+2. **Given** campos aún sin confirmar o sin evidencia, **When** el investigador exporta, **Then** el sistema le advierte cuántos quedan pendientes y le permite volver a revisar o exportar de todas formas; en ese caso los valores sin confirmar se incluyen marcados como "(sin confirmar)".
 3. **Given** un campo rechazado, **When** se exporta, **Then** aparece vacío en el acta.
 
 ---

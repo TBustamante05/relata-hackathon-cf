@@ -65,7 +65,7 @@ Todas las incertidumbres del Technical Context quedan resueltas aquí.
 ## R6. Subida del audio y control de abuso (sitio público sin login)
 
 - **Decision**: `create-job` devuelve una **URL POST prefirmada** (`generate_presigned_post`)
-  con `content-length-range` (máx. 25 MB) y tipo `audio/*`; el objeto se guarda como
+  con `content-length-range` (máx. 100 MB, para cubrir un WAV de 10 min) y tipo `audio/*`; el objeto se guarda como
   `audio/<jobId>/<archivo>`. Lifecycle S3: audios y transcripciones expiran a los 7 días; TTL
   en DynamoDB a los 7 días. Throttling en la API (p. ej. 5 req/s, ráfaga 10) y `jobId` UUID4.
 - **Rationale**: sin autenticación, el costo de Bedrock/Transcribe es el riesgo principal; el
@@ -91,8 +91,9 @@ Todas las incertidumbres del Technical Context quedan resueltas aquí.
 - **Decision**: Lambda `export` con `python-docx` (Word) y `reportlab` (PDF), ambos puro Python,
   empaquetados por `sam build`. Guarda en el bucket de actas y devuelve URL prefirmada de
   descarga. Usa el valor vigente por campo (confirmado/editado; rechazado → vacío;
-  propuesto → se incluye marcado como "sin confirmar" en la advertencia, no en el cuerpo del
-  acta).
+  propuesto → vacío por defecto; solo si el investigador elige "Exportar de todas formas"
+  (`incluirSinConfirmar`) se incluye marcado "(sin confirmar)"). Así ningún valor de IA llega al
+  acta como cierto sin una decisión humana (principio IV).
 - **Rationale**: sin binarios nativos ni capas externas.
 - **Alternatives**: LibreOffice en capa (pesado); exportar en el navegador (aceptable como
   plan B si falla el empaquetado).
@@ -107,14 +108,14 @@ Todas las incertidumbres del Technical Context quedan resueltas aquí.
 
 - **Decision**: `samples/make_synthetic_audio.py` genera audio con Amazon Polly (voz
   hispanohablante, p. ej. es-US/es-MX; Polly no ofrece es-CO) a partir de un guion ficticio que
-  cubre los campos de las plantillas. El guion se versiona; el MP3 generado también (sintético).
+  cubre los campos de las plantillas. El guion se versiona; el MP3 generado NO (se reproduce con el script y está en `.gitignore`).
 - **Rationale**: cumple el principio VI y es reproducible por terceros.
 - **Riesgo**: el acento difiere de es-CO; la transcripción se configura igual en es-CO y se
   valida en el quickstart.
 
 ## R12. Plantillas
 
-- **Decision**: JSON versionado en `backend/templates/` (empaquetado con la Lambda), esquema en
+- **Decision**: JSON versionado en `backend/src/templates/` (empaquetado con las Lambdas), esquema en
   `contracts/plantilla.schema.json`. Tipos admitidos: `texto`, `fecha`, `numero`, `si_no`,
   `lista`. `list-templates` las sirve; `create-job` valida el `plantillaId`.
 - **Rationale**: no requiere tabla ni consola de administración (fuera de alcance).

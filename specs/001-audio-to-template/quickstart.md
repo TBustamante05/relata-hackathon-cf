@@ -47,7 +47,7 @@ aws s3 sync dist/ s3://<bucket-del-sitio> --delete
 | 6 | Filtrar "por revisar" | Aparecen todos los de confianza media/baja (SC-003) |
 | 7 | Confirmar, editar y rechazar un campo; recargar | Estados se conservan; el editado mantiene la cita original |
 | 8 | Exportar Word y PDF con campos pendientes | Advertencia con conteos; archivos con valores vigentes |
-| 9 | Subir un `.txt` o un archivo > 25 MB | Mensaje claro en español; no se crea procesamiento |
+| 9 | Subir un `.txt` o un archivo > 100 MB | Mensaje claro en español; no se crea procesamiento |
 | 10 | Dos pestañas haciendo polling al mismo `jobId` | Una sola invocación a Bedrock (revisar logs de `extract`) |
 
 ## 5. Pruebas automáticas
@@ -59,6 +59,6 @@ npm --prefix frontend test
 
 ## 6. Verificación de la constitución
 
-- `git grep -nE "AKIA|aws_secret|\.mp3|\.wav|\.m4a"` no devuelve secretos; el único audio
-  versionado es el sintético de `samples/`.
+- `git grep -nE "AKIA|aws_secret"` no devuelve nada y `git ls-files | grep -E "\.(mp3|wav|m4a)$"`
+  tampoco: ningún audio se versiona, ni siquiera el sintético (se genera con el script).
 - Cada campo con valor en la respuesta de `GET /jobs/{id}` trae `cita` y `timestampSegundos`.

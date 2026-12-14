@@ -86,10 +86,11 @@ backend/
 │   ├── export/handler.py           # Word / PDF
 │   ├── list_templates/handler.py
 │   └── common/                     # transcript.py, evidence.py, prompts.py, db.py
-├── templates/
-│   ├── declaracion-testigo.json
-│   └── verificacion-convivencia.json
-└── tests/{unit,contract}/
+│   ├── templates/                  # plantillas JSON (dentro del CodeUri para empaquetarse)
+│   │   ├── declaracion-testigo.json
+│   │   └── verificacion-convivencia.json
+│   └── requirements.txt
+└── tests/unit/
 frontend/
 ├── src/{components,pages,services,i18n}/
 └── tests/
@@ -98,7 +99,9 @@ samples/
 ```
 
 **Structure Decision**: aplicación web con `backend/` (Lambdas Python) y `frontend/` (React),
-con `template.yaml` en la raíz para que `sam build/deploy` funcione sin parámetros extra.
+con `template.yaml` en la raíz para que `sam build/deploy` funcione sin parámetros extra. Todas
+las funciones usan `CodeUri: backend/src/` y handlers `<carpeta>.handler.handler`, de modo que
+`common/`, `templates/` y `requirements.txt` se empaquetan juntos.
 
 ### Desviaciones respecto al stack propuesto (justificadas)
 

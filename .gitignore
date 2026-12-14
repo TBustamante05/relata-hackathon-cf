@@ -18,3 +18,7 @@ venv/
 
 # OS
 .DS_Store
+# Audio (nunca versionar; el sintético se genera con samples/make_synthetic_audio.py)
+samples/*.mp3
+samples/*.wav
+samples/*.m4a

@@ -25,7 +25,9 @@ Todos los datos de ejemplo son ficticios.
 
 ## Caso (item de DynamoDB, tabla `casos`)
 
-PK `jobId` (UUID4). Un item por entrevista.
+PK `jobId` (UUID4). Un item por entrevista: este "Caso" técnico equivale a la **Entrevista** de
+la spec. No debe confundirse con el "caso de reclamación" del dominio, que agrupa 6 o 7
+entrevistas (fuera del MVP). La tabla se llama `casos` por convención del proyecto.
 
 | Atributo | Tipo | Descripción |
 |----------|------|-------------|
@@ -57,14 +59,14 @@ SUBIDO → TRANSCRIBIENDO → TRANSCRITO → EXTRAYENDO → LISTO
 
 | Atributo | Tipo | Reglas de validación |
 |----------|------|----------------------|
-| `campoId` | S | Debe existir en la plantilla |
+| `campoId` | S | Debe existir en la plantilla; hay exactamente un campo extraído por campo de plantilla (los faltantes se completan como `sin_evidencia`) |
 | `valor` | S \| null | `null` si `sin_evidencia` |
 | `confianza` | S | `alta` \| `media` \| `baja`; `null` si sin evidencia |
 | `cita` | S \| null | Subcadena literal de la transcripción (comparación normalizada); obligatoria si hay `valor` |
 | `timestampSegundos` | N \| null | Calculado desde la transcripción, no desde el modelo; obligatorio si hay `cita` |
-| `hablante` | S \| null | Etiqueta de Transcribe (ej. `spk_0`), informativa |
+| `hablante` | S \| null | Etiqueta de Transcribe (ej. `spk_0`), informativa; se deriva del segmento de la transcripción donde empieza la cita, no del modelo |
 | `estado` | S | `propuesto` \| `confirmado` \| `editado` \| `rechazado` \| `sin_evidencia` |
-| `valorOriginal` | S \| null | Valor propuesto por la IA; se conserva al editar |
+| `valorOriginal` | S \| null | Valor propuesto por la IA; se fija al crear el campo y se conserva al editar |
 | `motivoDescarte` | S \| null | Ej. `cita_no_literal`; solo para auditoría de `sin_evidencia` |
 
 ### Reglas (de la constitución y la spec)

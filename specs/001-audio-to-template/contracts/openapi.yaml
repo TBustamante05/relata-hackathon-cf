@@ -114,6 +114,10 @@ paths:
               required: [formato]
               properties:
                 formato: { type: string, enum: [docx, pdf] }
+                incluirSinConfirmar:
+                  type: boolean
+                  default: false
+                  description: Si es true, los campos propuestos se incluyen marcados "(sin confirmar)"; si no, quedan vacíos
       responses:
         "200":
           description: Acta generada
