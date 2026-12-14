@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Plantilla de acta",
+  "type": "object",
+  "required": ["id", "nombre", "campos"],
+  "additionalProperties": false,
+  "properties": {
+    "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+    "nombre": { "type": "string", "minLength": 1 },
+    "descripcion": { "type": "string" },
+    "campos": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "etiqueta", "pregunta", "tipo"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+          "etiqueta": { "type": "string", "minLength": 1 },
+          "pregunta": { "type": "string", "minLength": 1 },
+          "tipo": { "enum": ["texto", "fecha", "numero", "si_no", "lista"] },
+          "requerido": { "type": "boolean", "default": false }
+        }
+      }
+    }
+  }
+}

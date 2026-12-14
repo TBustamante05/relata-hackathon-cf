@@ -1,0 +1,29 @@
+{
+  "toolSpec": {
+    "name": "registrar_campos",
+    "description": "Registra el valor de cada campo de la plantilla con su evidencia textual literal de la entrevista. Si la entrevista no contiene información para un campo, devuelve valor null y cita null.",
+    "inputSchema": {
+      "json": {
+        "type": "object",
+        "required": ["campos"],
+        "properties": {
+          "campos": {
+            "type": "array",
+            "description": "Exactamente un elemento por cada campo de la plantilla.",
+            "items": {
+              "type": "object",
+              "required": ["campoId", "valor", "confianza", "cita", "timestamp_segundos"],
+              "properties": {
+                "campoId": { "type": "string", "description": "Identificador del campo de la plantilla." },
+                "valor": { "type": ["string", "null"], "description": "Valor extraído, o null si no hay evidencia." },
+                "confianza": { "type": ["string", "null"], "enum": ["alta", "media", "baja", null], "description": "alta: dicho explícita y claramente; media: inferido o con ambigüedad leve; baja: dudoso, contradictorio o audio poco claro." },
+                "cita": { "type": ["string", "null"], "description": "Fragmento COPIADO TEXTUALMENTE de la transcripción que sustenta el valor, sin parafrasear ni corregir." },
+                "timestamp_segundos": { "type": ["number", "null"], "description": "Segundo de inicio indicado en la transcripción para esa cita." }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

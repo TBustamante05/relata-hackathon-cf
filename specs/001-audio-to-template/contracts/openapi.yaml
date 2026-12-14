@@ -1,0 +1,197 @@
+openapi: 3.0.3
+info:
+  title: Relata API
+  version: 1.0.0
+  description: API HTTP de Relata. Todos los mensajes de error están en español.
+servers:
+  - url: https://{apiId}.execute-api.us-east-1.amazonaws.com
+    variables:
+      apiId: { default: "REEMPLAZAR" }
+paths:
+  /plantillas:
+    get:
+      operationId: listarPlantillas
+      summary: Lista las plantillas disponibles
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Plantilla" }
+  /jobs:
+    post:
+      operationId: crearJob
+      summary: Crea el caso y devuelve el formulario prefirmado para subir el audio a S3
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [plantillaId, nombreArchivo, contentType]
+              properties:
+                plantillaId: { type: string }
+                nombreArchivo: { type: string, maxLength: 200 }
+                contentType: { type: string, example: audio/mpeg }
+      responses:
+        "201":
+          description: Caso creado
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [jobId, upload]
+                properties:
+                  jobId: { type: string, format: uuid }
+                  upload:
+                    type: object
+                    description: Datos para POST multipart a S3 (campo `file` al final)
+                    required: [url, fields]
+                    properties:
+                      url: { type: string }
+                      fields: { type: object, additionalProperties: { type: string } }
+        "400": { $ref: "#/components/responses/Error" }
+  /jobs/{jobId}:
+    get:
+      operationId: obtenerJob
+      summary: Estado y resultado (el frontend lo consulta periódicamente)
+      parameters: [{ $ref: "#/components/parameters/jobId" }]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Caso" }
+        "404": { $ref: "#/components/responses/Error" }
+  /jobs/{jobId}/reintentar:
+    post:
+      operationId: reintentarJob
+      summary: Reintenta la extracción de un caso en ERROR con transcripción disponible
+      parameters: [{ $ref: "#/components/parameters/jobId" }]
+      responses:
+        "202": { description: Reintento aceptado }
+        "409": { $ref: "#/components/responses/Error" }
+  /jobs/{jobId}/campos/{campoId}:
+    patch:
+      operationId: actualizarCampo
+      summary: El investigador confirma, edita o rechaza un campo
+      parameters:
+        - { $ref: "#/components/parameters/jobId" }
+        - { name: campoId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [accion]
+              properties:
+                accion: { type: string, enum: [confirmar, editar, rechazar] }
+                valor:
+                  type: string
+                  description: Obligatorio cuando accion = editar
+      responses:
+        "200":
+          description: Campo actualizado
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CampoExtraido" }
+        "400": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+  /jobs/{jobId}/exportar:
+    post:
+      operationId: exportarActa
+      summary: Genera el acta en Word o PDF y devuelve una URL de descarga
+      parameters: [{ $ref: "#/components/parameters/jobId" }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [formato]
+              properties:
+                formato: { type: string, enum: [docx, pdf] }
+      responses:
+        "200":
+          description: Acta generada
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [url, pendientes]
+                properties:
+                  url: { type: string, description: URL prefirmada de descarga (1 h) }
+                  pendientes:
+                    type: object
+                    description: Advertencia FR-014
+                    properties:
+                      sinConfirmar: { type: integer }
+                      sinEvidencia: { type: integer }
+        "409": { $ref: "#/components/responses/Error" }
+components:
+  parameters:
+    jobId:
+      name: jobId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+  responses:
+    Error:
+      description: Error
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [mensaje]
+            properties:
+              mensaje: { type: string, description: Texto en español apto para el usuario }
+  schemas:
+    Plantilla:
+      type: object
+      required: [id, nombre, campos]
+      properties:
+        id: { type: string }
+        nombre: { type: string }
+        descripcion: { type: string }
+        campos:
+          type: array
+          items:
+            type: object
+            required: [id, etiqueta, pregunta, tipo]
+            properties:
+              id: { type: string }
+              etiqueta: { type: string }
+              pregunta: { type: string }
+              tipo: { type: string, enum: [texto, fecha, numero, si_no, lista] }
+              requerido: { type: boolean }
+    CampoExtraido:
+      type: object
+      required: [campoId, estado]
+      properties:
+        campoId: { type: string }
+        valor: { type: string, nullable: true }
+        confianza: { type: string, enum: [alta, media, baja], nullable: true }
+        cita: { type: string, nullable: true }
+        timestampSegundos: { type: number, nullable: true }
+        hablante: { type: string, nullable: true }
+        estado:
+          type: string
+          enum: [propuesto, confirmado, editado, rechazado, sin_evidencia]
+        valorOriginal: { type: string, nullable: true }
+    Caso:
+      type: object
+      required: [jobId, estado, plantillaId]
+      properties:
+        jobId: { type: string, format: uuid }
+        estado:
+          type: string
+          enum: [SUBIDO, TRANSCRIBIENDO, TRANSCRITO, EXTRAYENDO, LISTO, ERROR]
+        plantillaId: { type: string }
+        audioUrl: { type: string, description: GET prefirmado (1 h); presente desde SUBIDO }
+        campos:
+          type: array
+          items: { $ref: "#/components/schemas/CampoExtraido" }
+        error: { type: string, nullable: true }
