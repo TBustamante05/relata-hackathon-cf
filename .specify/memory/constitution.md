@@ -1,16 +1,3 @@
-<!--
-Sync Impact Report
-- Version change: (unfilled template) → 1.0.0
-- Modified principles: none renamed (initial ratification)
-- Added principles: I. Valor demostrable sobre completitud; II. AWS-native;
-  III. Trazabilidad de la evidencia (NO NEGOCIABLE); IV. El humano decide;
-  V. Español primero (es-CO); VI. Sin datos sensibles en el repositorio;
-  VII. Simplicidad reproducible
-- Added sections: Restricciones Técnicas y de Datos; Flujo de Desarrollo y Puertas de Calidad
-- Removed sections: none
-- Templates requiring updates: none modified (templates read the constitution at runtime)
-- Follow-up TODOs: none
--->
 # Relata Constitution
 
 ## Core Principles
