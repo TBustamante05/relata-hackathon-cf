@@ -1,2 +1,99 @@
 # Relata
+
 > De la entrevista grabada al acta verificable, en minutos.
+
+**Demo en línea:** pendiente `<URL>` · **Video:** pendiente `<URL>`
+
+> **Estado:** especificación y diseño completos; implementación en curso. Los pasos de
+> despliegue describen el flujo objetivo y se validarán al terminar el MVP.
+
+## El problema
+
+Los investigadores de casos de reclamación de pensiones graban entrevistas como evidencia
+(6 o 7 por caso, de 2 a 10 minutos cada una). Luego las escuchan y rellenan a mano plantillas
+para subirlas a la plataforma de Colpensiones. Es lento y propenso a error: si entienden mal
+algo, devuelven el audio y repiten. Un caso toma cerca de **2 horas solo en escuchar y
+transcribir**.
+
+## La solución
+
+El investigador sube el audio y elige una plantilla. Relata transcribe y, con IA, rellena los
+campos. Para **cada campo** muestra el valor extraído, un nivel de confianza (alta, media o
+baja) y la **cita textual con el segundo exacto** en que se dijo, para verificarlo sin volver a
+escuchar. El investigador revisa lo dudoso, corrige y exporta el acta en Word o PDF.
+
+- **Trazabilidad:** si la cita no existe literalmente en la transcripción, el campo queda como
+  "sin evidencia".
+- **El humano decide:** nada se da por cierto hasta que el investigador lo confirma o edita.
+- **Impacto estimado:** de ~2 horas a ~15–30 minutos por caso.
+
+## Arquitectura
+
+```mermaid
+flowchart TD
+    U["Investigador — Web React"] -->|"1. Crea caso y elige plantilla"| AG["API Gateway"]
+    AG --> L1["Lambda create-job"]
+    L1 -->|"POST prefirmado"| U
+    U -->|"2. Sube audio"| S3A[("S3: audios")]
+    S3A -->|"evento S3"| L2["Lambda process"]
+    L2 -->|"StartTranscriptionJob es-CO"| TR["Amazon Transcribe"]
+    TR -->|"transcripción JSON"| S3T[("S3: transcripciones")]
+    U -->|"3. Consulta estado"| AG
+    AG --> L3["Lambda get-job"]
+    L3 -->|"Transcribe terminó"| L4["Lambda extract"]
+    L4 -->|"transcripción + campos"| BR["Amazon Bedrock — Claude"]
+    BR -->|"campo, confianza, cita, segundo"| L4
+    L4 -->|"valida cita literal"| DB[("DynamoDB: casos")]
+    U -->|"4. Confirma, edita, exporta"| AG
+    AG --> L5["Lambdas update-field y export"]
+    L5 --> S3O[("S3: actas")]
+```
+
+`extract` verifica cada cita contra la transcripción y recalcula el segundo desde ella, no
+desde el modelo.
+
+## Servicios de AWS usados
+
+| Servicio | Uso en Relata |
+|---|---|
+| Amazon S3 | Audios, transcripciones, actas y sitio estático |
+| Amazon Transcribe | Audio a texto en es-CO, con marcas de tiempo y hablantes |
+| Amazon Bedrock (Claude) | Rellena la plantilla; devuelve confianza, cita y segundo |
+| AWS Lambda | Lógica del backend en Python 3.12 |
+| Amazon API Gateway | API HTTP para el frontend |
+| Amazon DynamoDB | Estado de los casos y campos extraídos |
+| Amazon CloudFront | Entrega HTTPS del sitio |
+| IAM y CloudWatch | Permisos mínimos y registros |
+
+**Stack:** React + Vite + TypeScript · Python 3.12 · AWS SAM · región `us-east-1`.
+Detalle técnico en [`specs/001-audio-to-template/`](specs/001-audio-to-template/).
+
+## Despliegue
+
+Requisitos: cuenta AWS con credenciales por perfil o variables de entorno (nunca en el repo),
+AWS CLI v2, AWS SAM CLI, Python 3.12 y Node 20+. En la consola de Bedrock (us-east-1) solicita
+acceso al modelo Claude y anota el ID de su perfil de inferencia.
+
+```bash
+# Backend
+sam build
+sam deploy --guided        # BedrockModelId = ID del perfil de inferencia
+
+# Frontend
+cd frontend
+VITE_API_URL=<ApiUrl> npm run build
+aws s3 sync dist/ s3://<bucket-del-sitio> --delete
+```
+
+`ApiUrl`, `SiteUrl` y el bucket del sitio salen como outputs de `sam deploy`. La validación de
+extremo a extremo está en [`quickstart.md`](specs/001-audio-to-template/quickstart.md).
+
+## Roadmap
+
+Integración con Colpensiones · usuarios y roles · varias entrevistas por caso · video y otros
+idiomas · orquestación con Step Functions y EventBridge.
+
+## Nota de privacidad
+
+La demo usa **audio sintético**; ningún audio real entra al repositorio. Las credenciales se
+gestionan con variables de entorno o SSM. Audios y transcripciones se eliminan a los 7 días.
