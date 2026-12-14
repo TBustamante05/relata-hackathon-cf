@@ -1,0 +1,17 @@
+# Copiar a samconfig.toml (ya está en .gitignore). No incluir credenciales ni IDs de cuenta.
+version = 0.1
+
+[default.global.parameters]
+stack_name = "relata"
+
+[default.build.parameters]
+cached = true
+parallel = true
+
+[default.deploy.parameters]
+region = "us-east-1"
+capabilities = "CAPABILITY_IAM"
+confirm_changeset = true
+resolve_s3 = true
+# Reemplazar por el ID del perfil de inferencia al que tiene acceso en la consola de Bedrock
+parameter_overrides = "BedrockModelId=us.anthropic.claude-haiku-4-5-20251001-v1:0"

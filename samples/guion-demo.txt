@@ -1,0 +1,31 @@
+Entrevista de demostración. Todos los datos son ficticios.
+
+Entrevistador: Buenos días. Vamos a registrar su declaración como testigo. ¿Me puede decir su nombre completo?
+
+Declarante: Buenos días. Me llamo Marta Lucía Rojas Peña.
+
+Entrevistador: ¿Y su número de cédula?
+
+Declarante: Mi cédula es la cuarenta y cinco millones seiscientos setenta y ocho mil novecientos doce.
+
+Entrevistador: ¿Qué relación tenía usted con el señor Carlos Andrés Mejía, el causante?
+
+Declarante: Yo era su vecina. Vivíamos en la misma cuadra, a dos casas de distancia.
+
+Entrevistador: ¿Desde hace cuánto los conocía?
+
+Declarante: Los conocí hace unos doce años, cuando se mudaron al barrio.
+
+Entrevistador: ¿Recuerda cuándo falleció el señor Mejía?
+
+Declarante: Sí, falleció el catorce de marzo de dos mil veinte.
+
+Entrevistador: ¿El señor Mejía vivía con la solicitante, la señora Gloria Patricia Díaz?
+
+Declarante: Sí, vivían juntos en la misma casa, todo el tiempo que yo los conocí.
+
+Entrevistador: ¿Por cuánto tiempo convivieron, más o menos?
+
+Declarante: Convivieron alrededor de diez años, hasta el día de su fallecimiento.
+
+Entrevistador: Muchas gracias, señora Marta Lucía. Con esto terminamos.

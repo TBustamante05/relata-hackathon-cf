@@ -1,0 +1,14 @@
+{
+  "id": "verificacion-convivencia",
+  "nombre": "Verificación de convivencia",
+  "descripcion": "Acta de verificación de la convivencia del solicitante con el causante.",
+  "campos": [
+    { "id": "nombre_solicitante", "etiqueta": "Nombre del solicitante", "pregunta": "Nombre completo del solicitante de la pensión.", "tipo": "texto", "requerido": true },
+    { "id": "direccion_residencia", "etiqueta": "Dirección de residencia", "pregunta": "Dirección donde residían el solicitante y el causante.", "tipo": "texto", "requerido": true },
+    { "id": "fecha_inicio_convivencia", "etiqueta": "Fecha de inicio de la convivencia", "pregunta": "Fecha en que comenzó la convivencia.", "tipo": "fecha", "requerido": true },
+    { "id": "fecha_fin_convivencia", "etiqueta": "Fecha de fin de la convivencia", "pregunta": "Fecha en que terminó la convivencia (por ejemplo, el fallecimiento o una separación).", "tipo": "fecha", "requerido": false },
+    { "id": "personas_hogar", "etiqueta": "Personas que habitaban el hogar", "pregunta": "Quiénes vivían en el hogar durante la convivencia.", "tipo": "lista", "requerido": false },
+    { "id": "aporte_sostenimiento", "etiqueta": "Quién aportaba al sostenimiento", "pregunta": "Quién aportaba el dinero para el sostenimiento del hogar.", "tipo": "texto", "requerido": false },
+    { "id": "hijos_en_comun", "etiqueta": "Hijos en común", "pregunta": "Si el solicitante y el causante tenían hijos en común (Sí o No).", "tipo": "si_no", "requerido": false }
+  ]
+}

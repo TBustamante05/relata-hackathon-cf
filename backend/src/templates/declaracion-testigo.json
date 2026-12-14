@@ -1,0 +1,16 @@
+{
+  "id": "declaracion-testigo",
+  "nombre": "Declaración de testigo",
+  "descripcion": "Acta de declaración de un testigo sobre la relación con el causante y la convivencia con el solicitante.",
+  "campos": [
+    { "id": "nombre_declarante", "etiqueta": "Nombre del declarante", "pregunta": "Nombre completo de la persona que declara.", "tipo": "texto", "requerido": true },
+    { "id": "documento_identidad", "etiqueta": "Documento de identidad", "pregunta": "Número del documento de identidad (cédula) del declarante.", "tipo": "texto", "requerido": true },
+    { "id": "relacion_causante", "etiqueta": "Relación con el causante", "pregunta": "Qué relación tenía el declarante con la persona fallecida (vecino, amigo, familiar, compañero de trabajo, etc.).", "tipo": "texto", "requerido": true },
+    { "id": "tiempo_conocimiento", "etiqueta": "Tiempo de conocimiento", "pregunta": "Durante cuánto tiempo conoció el declarante al causante y al solicitante.", "tipo": "texto", "requerido": false },
+    { "id": "fecha_fallecimiento", "etiqueta": "Fecha del fallecimiento", "pregunta": "Fecha en la que falleció el causante.", "tipo": "fecha", "requerido": true },
+    { "id": "convivencia_solicitante", "etiqueta": "Convivencia con el solicitante", "pregunta": "Si el causante convivía con el solicitante (Sí o No).", "tipo": "si_no", "requerido": true },
+    { "id": "tiempo_convivencia", "etiqueta": "Tiempo de convivencia", "pregunta": "Durante cuánto tiempo convivieron el causante y el solicitante.", "tipo": "texto", "requerido": false },
+    { "id": "dependencia_economica", "etiqueta": "Dependencia económica", "pregunta": "Si el solicitante dependía económicamente del causante (Sí o No).", "tipo": "si_no", "requerido": false },
+    { "id": "observaciones", "etiqueta": "Observaciones", "pregunta": "Cualquier observación adicional relevante que el declarante haya mencionado de forma expresa.", "tipo": "texto", "requerido": false }
+  ]
+}
