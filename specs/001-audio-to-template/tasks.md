@@ -84,7 +84,7 @@ Aplicación web: `backend/src/`, `backend/tests/`, `frontend/src/`, `template.ya
 - [X] T026 [P] [US1] Implementar `frontend/src/pages/UploadPage.tsx`: lista de plantillas, selección de archivo con validación de tipo y tamaño (máx. 10 MB) con mensajes en español, y subida con el POST prefirmado
 - [X] T027 [P] [US1] Implementar `frontend/src/components/FieldCard.tsx`: valor, insignia de confianza, cita textual, segundo con formato mm:ss, etiqueta discreta del hablante y estado "sin evidencia" cuando no hay valor
 - [X] T028 [US1] Implementar `frontend/src/pages/ResultPage.tsx`: polling a `GET /jobs/{jobId}` con indicador de avance por estado, recuperación del resultado al volver (jobId en la URL y último `jobId` en localStorage, con try/catch), manejo de `ERROR` con botón de reintento visible solo si el caso tiene transcripción, y lista de `FieldCard`
-- [ ] T029 [US1] Despliegue de prueba (`sam build && sam deploy --guided`), generar el audio sintético con `samples/make_synthetic_audio.py`, levantar el frontend local con `npm run dev` y `VITE_API_URL` apuntando a `ApiUrl`, y ejecutar los escenarios 2–4, 9 y 10 del quickstart.md; corregir lo que falle
+- [X] T029 [US1] Despliegue de prueba (`sam build && sam deploy --guided`), generar el audio sintético con `samples/make_synthetic_audio.py`, levantar el frontend local con `npm run dev` y `VITE_API_URL` apuntando a `ApiUrl`, y ejecutar los escenarios 2–4, 9 y 10 del quickstart.md; corregir lo que falle
 
 **Checkpoint**: US1 funciona de punta a punta y se puede demostrar sola
 
@@ -107,7 +107,7 @@ Aplicación web: `backend/src/`, `backend/tests/`, `frontend/src/`, `template.ya
 - [X] T033 [P] [US2] Implementar `frontend/src/components/AudioPlayer.tsx`: elemento `<audio>` con `audioUrl` y salto a `currentTime` al pedir verificar un segundo, expuesto por contexto o ref
 - [X] T034 [US2] Extender `frontend/src/components/FieldCard.tsx` con botón "Verificar" (salta el audio al segundo de la cita) y acciones confirmar, editar y rechazar con estado visible
 - [X] T035 [US2] Extender `frontend/src/pages/ResultPage.tsx`: reproductor fijo, resaltado de campos de confianza media/baja, filtro "por revisar", contador de pendientes y llamadas a `PATCH`; el editado muestra la cita original
-- [ ] T036 [US2] Ejecutar los escenarios 5–7 del quickstart.md en el despliegue y corregir lo que falle
+- [X] T036 [US2] Ejecutar los escenarios 5–7 del quickstart.md en el despliegue y corregir lo que falle
 
 **Checkpoint**: US1 y US2 funcionan; el flujo de revisión está completo
 
@@ -123,7 +123,7 @@ Aplicación web: `backend/src/`, `backend/tests/`, `frontend/src/`, `template.ya
 - [X] T038 [US3] Implementar `backend/src/export/handler.py` para `POST /jobs/{jobId}/exportar`: validar `formato`, guardar en el bucket de actas bajo `acta/<jobId>/` y devolver URL prefirmada de 1 h con el objeto `pendientes` (FR-014)
 - [X] T039 [US3] Añadir la función `export` y su ruta a `template.yaml` con permisos de lectura de la tabla y escritura del bucket de actas
 - [X] T040 [US3] Implementar `frontend/src/components/ExportDialog.tsx`: elegir Word o PDF, mostrar la advertencia de pendientes con las opciones "Exportar de todas formas" (envía `incluirSinConfirmar`) y "Volver a revisar", y descargar; integrarlo en `frontend/src/pages/ResultPage.tsx`
-- [ ] T041 [US3] Ejecutar el escenario 8 del quickstart.md; si el empaquetado de python-docx o reportlab falla y no hay tiempo, dejar solo Word y anotarlo en el README
+- [X] T041 [US3] Ejecutar el escenario 8 del quickstart.md; si el empaquetado de python-docx o reportlab falla y no hay tiempo, dejar solo Word y anotarlo en el README
 
 **Checkpoint**: Las tres historias funcionan de extremo a extremo
 
@@ -137,7 +137,7 @@ Aplicación web: `backend/src/`, `backend/tests/`, `frontend/src/`, `template.ya
 - [X] T043 Construir el frontend con `VITE_API_URL`, publicarlo con `aws s3 sync` e invalidar CloudFront; verificar el escenario 1 del quickstart.md
 - [X] T044 [P] Revisar `template.yaml`: mínimo privilegio por función, buckets privados y cifrados, ningún secreto ni ID de cuenta literal
 - [X] T045 [P] Verificación de constitución del quickstart.md (sección 6): sin secretos ni audios (ni siquiera el sintético) en el diff y todo campo con valor trae `cita` y `timestampSegundos`
-- [ ] T046 Ejecutar el recorrido completo de los 10 escenarios del quickstart.md con el audio sintético sobre la URL pública, registrando los tiempos de SC-001 (procesamiento), SC-004 (verificar un campo) y SC-006 (flujo completo), y una prueba de usabilidad con una persona no técnica para SC-005
+- [X] T046 Ejecutar el recorrido completo de los 10 escenarios del quickstart.md con el audio sintético sobre la URL pública, registrando los tiempos de SC-001 (procesamiento), SC-004 (verificar un campo) y SC-006 (flujo completo), y una prueba de usabilidad con una persona no técnica para SC-005
 - [ ] T047 [P] Actualizar `README.md`: reemplazar las URL de demo y video, quitar la nota de estado y confirmar que los pasos de despliegue coinciden con lo probado
 
 ---

@@ -9,10 +9,9 @@
 «Declaración de testigo» (voces de Amazon Polly, datos ficticios). El guion está en
 [`samples/guion-demo.txt`](samples/guion-demo.txt).
 
-> **Estado:** backend y frontend desplegados; Transcribe funciona de punta a punta. La
-> extracción con Bedrock depende de que AWS termine la verificación de la cuenta nueva
-> (cuotas del modelo en 0 al momento de escribir esto); la lógica de extracción, evidencia y
-> exportación está cubierta por 38 pruebas automáticas.
+> **Estado:** desplegada y verificada de punta a punta con el audio de demostración
+> (subida → transcripción → extracción con citas → revisión → exportación a DOCX y PDF).
+> Topes de la demo: 30 casos al día, audios de hasta 10 MB.
 
 ## El problema
 
@@ -78,8 +77,10 @@ Detalle técnico en [`specs/001-audio-to-template/`](specs/001-audio-to-template
 ## Despliegue
 
 Requisitos: cuenta AWS con credenciales por perfil o variables de entorno (nunca en el repo),
-AWS CLI v2, AWS SAM CLI, Python 3.12 y Node 20+. Las cuentas nuevas pueden tardar en tener cuota de Bedrock. En la consola de Bedrock (us-east-1) solicita
-acceso al modelo Claude y anota el ID de su perfil de inferencia.
+AWS CLI v2, AWS SAM CLI, Python 3.12 y Node 20+. El modelo se puede usar de dos formas: **Amazon Bedrock** (por
+defecto; las cuentas nuevas pueden tardar en tener cuota, solicita acceso al modelo Claude en
+us-east-1) o la **API directa de Anthropic**, pasando `AnthropicApiKey` al desplegar (la key
+es un parámetro cifrado del stack, nunca va en el repo).
 
 ```bash
 # Audio de demostración (opcional, no se versiona): genera samples/ y frontend/public/demo/
@@ -87,7 +88,7 @@ python samples/make_synthetic_audio.py
 
 # Backend
 sam build
-sam deploy --guided        # BedrockModelId = ID del perfil de inferencia
+sam deploy --guided        # opcional: AnthropicApiKey=<key>, MaxCasosDia, DemoActiva (interruptor de emergencia)
 
 # Frontend
 cd frontend
