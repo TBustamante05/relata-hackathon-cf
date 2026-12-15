@@ -22,3 +22,5 @@ venv/
 samples/*.mp3
 samples/*.wav
 samples/*.m4a
+# Demo del frontend: audio sintético y guion generados por samples/make_synthetic_audio.py
+frontend/public/demo/

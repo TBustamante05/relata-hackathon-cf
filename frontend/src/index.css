@@ -162,3 +162,11 @@ select:focus, textarea:focus { outline: 2px solid var(--azul); outline-offset: 1
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; } .onda span, .etapa.activa .punto, .spinner { animation: none; } .tarjeta:hover { transform: none; }
 }
+
+.demo-caja { margin-top: 1.4rem; background: var(--azul-50); border: 1px solid var(--azul-100); border-radius: var(--radio-lg); padding: 1.3rem 1.5rem; display: grid; gap: .8rem; justify-items: start; }
+.demo-caja h3 { margin: 0; font-size: 1.05rem; }
+.demo-caja p { margin: 0; color: var(--texto); }
+.demo-caja .reproductor { max-width: 100%; }
+.demo-caja details { width: 100%; color: var(--texto); }
+.demo-caja summary { cursor: pointer; font-weight: 600; color: var(--azul); }
+.guion { white-space: pre-wrap; background: #fff; border: 1px solid var(--borde); border-radius: var(--radio); padding: .8rem 1rem; font: inherit; font-size: .9rem; line-height: 1.55; max-height: 260px; overflow: auto; }
