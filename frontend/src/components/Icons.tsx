@@ -32,3 +32,12 @@ export const IconoTick = (p: P) => (
 export const IconoAudio = (p: P) => (
   <Icono {...p}><path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3" /></Icono>
 );
+export const IconoEditar = (p: P) => (
+  <Icono {...p}><path d="M12 20h9" /><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z" /></Icono>
+);
+export const IconoX = (p: P) => (
+  <Icono {...p}><line x1="18" x2="6" y1="6" y2="18" /><line x1="6" x2="18" y1="6" y2="18" /></Icono>
+);
+export const IconoChevron = (p: P) => (
+  <Icono {...p}><polyline points="6 9 12 15 18 9" /></Icono>
+);

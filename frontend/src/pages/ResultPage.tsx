@@ -96,7 +96,6 @@ export function ResultPage({ jobId, onNueva }: { jobId: string; onNueva: () => v
   const [campos, setCampos] = useState<CampoExtraido[]>([]);
   const [aviso, setAviso] = useState('');
   const [fatal, setFatal] = useState('');
-  const [soloRevisar, setSoloRevisar] = useState(false);
   const [ocupado, setOcupado] = useState(false);
   const [exportando, setExportando] = useState(false);
   const [sondeo, setSondeo] = useState(0); // incrementar reanuda el polling
@@ -151,6 +150,22 @@ export function ResultPage({ jobId, onNueva }: { jobId: string; onNueva: () => v
     [jobId],
   );
 
+  async function confirmarVarios(ids: string[]) {
+    setOcupado(true);
+    setAviso('');
+    try {
+      // De a 3 en 3: respeta el límite de peticiones de la API.
+      for (let i = 0; i < ids.length; i += 3) {
+        const lote = await Promise.all(ids.slice(i, i + 3).map((id) => actualizarCampo(jobId, id, 'confirmar')));
+        setCampos((cs) => cs.map((c) => lote.find((n) => n.campoId === c.campoId) ?? c));
+      }
+    } catch (e) {
+      setAviso(e instanceof ApiError ? e.message : es.errores.generico);
+    } finally {
+      setOcupado(false);
+    }
+  }
+
   async function reintentar() {
     try {
       await reintentarJob(jobId);
@@ -176,7 +191,20 @@ export function ResultPage({ jobId, onNueva }: { jobId: string; onNueva: () => v
     );
 
   const sinConfirmar = campos.filter((c) => c.estado === 'propuesto').length;
-  const visibles = soloRevisar ? campos.filter(necesitaRevision) : campos;
+  const grupos = [
+    { clave: 'revisar', titulo: es.resultado.grupos.revisar, campos: campos.filter(necesitaRevision) },
+    {
+      clave: 'listos',
+      titulo: es.resultado.grupos.listos,
+      campos: campos.filter((c) => c.estado === 'propuesto' && c.confianza === 'alta'),
+    },
+    { clave: 'vacios', titulo: es.resultado.grupos.vacios, campos: campos.filter((c) => c.estado === 'sin_evidencia') },
+    {
+      clave: 'hechos',
+      titulo: es.resultado.grupos.hechos,
+      campos: campos.filter((c) => ['confirmado', 'editado', 'rechazado'].includes(c.estado)),
+    },
+  ].filter((g) => g.campos.length > 0);
 
   return (
     <section>
@@ -224,30 +252,39 @@ export function ResultPage({ jobId, onNueva }: { jobId: string; onNueva: () => v
               <span className={`pildora ${sinConfirmar > 0 ? 'pildora-aviso' : 'pildora-ok'}`}>
                 {sinConfirmar > 0 ? es.resultado.pendientes(sinConfirmar) : es.resultado.todoRevisado}
               </span>
-              <label className="interruptor">
-                <input type="checkbox" checked={soloRevisar} onChange={(e) => setSoloRevisar(e.target.checked)} />
-                {es.resultado.filtroRevisar}
-              </label>
             </div>
             <button onClick={() => setExportando(true)}>{es.resultado.exportar}</button>
           </div>
-          {visibles.length === 0 && <p>{es.resultado.sinCamposRevisar}</p>}
-          <div className="campos">
-            {visibles.map((c) => {
-              const def = plantilla.campos.find((p) => p.id === c.campoId);
-              if (!def) return null;
-              return (
-                <FieldCard
-                  key={c.campoId}
-                  plantilla={def}
-                  campo={c}
-                  ocupado={ocupado}
-                  onVerificar={(s) => player.current?.saltar(s)}
-                  onAccion={(a, v) => accion(c.campoId, a, v)}
-                />
-              );
-            })}
-          </div>
+          {grupos.map((g) => (
+            <div className="grupo" key={g.clave}>
+              <div className="grupo-cab">
+                <h3>
+                  {g.titulo} <span className="grupo-n">{g.campos.length}</span>
+                </h3>
+                {g.clave === 'listos' && (
+                  <button disabled={ocupado} onClick={() => confirmarVarios(g.campos.map((c) => c.campoId))}>
+                    <IconoTick tamano={16} /> {es.resultado.confirmarListos(g.campos.length)}
+                  </button>
+                )}
+              </div>
+              <div className="campos">
+                {g.campos.map((c) => {
+                  const def = plantilla.campos.find((p) => p.id === c.campoId);
+                  if (!def) return null;
+                  return (
+                    <FieldCard
+                      key={c.campoId}
+                      plantilla={def}
+                      campo={c}
+                      ocupado={ocupado}
+                      onVerificar={(s) => player.current?.saltar(s)}
+                      onAccion={(a, v) => accion(c.campoId, a, v)}
+                    />
+                  );
+                })}
+              </div>
+            </div>
+          ))}
           {exportando && <ExportDialog jobId={jobId} campos={campos} onClose={() => setExportando(false)} />}
         </>
       )}
