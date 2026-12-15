@@ -9,7 +9,7 @@ flowchart TD
     TR -->|"transcript JSON"| S3T[("S3: transcripciones")]
     U -->|"3. Poll estado/resultado"| AG
     AG --> L3["Lambda get-job"]
-    L3 -->|"si Transcribe terminó: transcript + plantilla"| BR["Amazon Bedrock — Claude"]
+    L3 -->|"si Transcribe terminó: transcript + plantilla"| BR["Claude (API de Anthropic;\nBedrock como alternativa)"]
     BR -->|"JSON: campo + confianza + evidencia + timestamp"| L3
     L3 --> DB[("DynamoDB: casos")]
     U -->|"4. Exporta acta Word/PDF"| S3O[("S3: actas")]

@@ -2,7 +2,7 @@
 
 > De la entrevista grabada al acta verificable, en minutos.
 
-**Demo en línea:** https://dq5sgl0ijj2vy.cloudfront.net · **Video:** pendiente `<URL>`
+**Demo en línea:** https://dq5sgl0ijj2vy.cloudfront.net · **Video de presentación:** https://youtu.be/lHOCmj6-dJM
 
 **Probarla sin grabar nada:** abre la demo, entra a *Nueva entrevista* y pulsa
 **«Probar con la demostración»**. Usa una entrevista sintética de 55 segundos con la plantilla
@@ -47,7 +47,7 @@ flowchart TD
     U -->|"3. Consulta estado"| AG
     AG --> L3["Lambda get-job"]
     L3 -->|"Transcribe terminó"| L4["Lambda extract"]
-    L4 -->|"transcripción + campos"| BR["Amazon Bedrock — Claude"]
+    L4 -->|"transcripción + campos"| BR["Claude (API de Anthropic;\nBedrock como alternativa)"]
     BR -->|"campo, confianza, cita, segundo"| L4
     L4 -->|"valida cita literal"| DB[("DynamoDB: casos")]
     U -->|"4. Confirma, edita, exporta"| AG
@@ -64,7 +64,7 @@ desde el modelo.
 |---|---|
 | Amazon S3 | Audios, transcripciones, actas y sitio estático |
 | Amazon Transcribe | Audio a texto en español (es-US), con marcas de tiempo y hablantes |
-| Amazon Bedrock (Claude) | Rellena la plantilla; devuelve confianza, cita y segundo |
+| Claude (API de Anthropic; Amazon Bedrock como alternativa por configuración) | Rellena la plantilla; devuelve confianza, cita y segundo |
 | AWS Lambda | Lógica del backend en Python 3.12 |
 | Amazon API Gateway | API HTTP para el frontend |
 | Amazon DynamoDB | Estado de los casos y campos extraídos |
@@ -108,3 +108,5 @@ idiomas · orquestación con Step Functions y EventBridge.
 
 La demo usa **audio sintético**; ningún audio real entra al repositorio. Las credenciales se
 gestionan con variables de entorno o SSM. Audios y transcripciones se eliminan a los 7 días.
+Con la API de Anthropic, el texto de la transcripción sale de AWS hacia ese proveedor; con Bedrock
+permanece dentro de AWS, que es el camino previsto para datos reales.
