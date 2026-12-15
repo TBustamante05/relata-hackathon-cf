@@ -3,6 +3,7 @@ import { AudioPlayer, type AudioPlayerHandle } from '../components/AudioPlayer';
 import { EsqueletoCampos } from '../components/Esqueleto';
 import { ExportDialog } from '../components/ExportDialog';
 import { FieldCard, necesitaRevision } from '../components/FieldCard';
+import { IconoTick } from '../components/Icons';
 import { Recorrido } from '../components/Recorrido';
 import { es } from '../i18n/es';
 import {
@@ -41,7 +42,7 @@ function Progreso({ estado }: { estado: string }) {
       <ol className="etapas">
         {ETAPAS.map((c, i) => (
           <li key={c} className={`etapa ${i < actual ? 'hecha' : i === actual ? 'activa' : ''}`}>
-            <span className="punto">{i < actual ? '✓' : i + 1}</span>
+            <span className="punto">{i < actual ? <IconoTick tamano={18} /> : i + 1}</span>
             {es.etapas[c].texto}
           </li>
         ))}

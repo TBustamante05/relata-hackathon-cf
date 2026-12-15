@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { IconoAudio, IconoSubir } from '../components/Icons';
 import { Recorrido } from '../components/Recorrido';
 import { es } from '../i18n/es';
 import { validarArchivo } from '../lib/format';
@@ -121,7 +122,7 @@ export function UploadPage({ onCreado }: Props) {
             <span className="etiqueta-campo">{es.subir.paso2}</span>
             <label className={`zona-subida ${archivo ? 'con-archivo' : ''}`}>
               <span className="zona-icono" aria-hidden="true">
-                {archivo ? '🎧' : '⬆️'}
+                {archivo ? <IconoAudio tamano={28} /> : <IconoSubir tamano={28} />}
               </span>
               <span className="zona-titulo">{archivo ? archivo.name : es.subir.arrastrar}</span>
               <small>{es.subir.ayuda}</small>

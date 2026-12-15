@@ -106,7 +106,7 @@ export const es = {
     titulo: 'Acta',
     nueva: 'Nueva entrevista',
     pendientes: (n: number) => (n === 1 ? '1 campo sin confirmar' : `${n} campos sin confirmar`),
-    todoRevisado: 'Todo revisado ✓',
+    todoRevisado: 'Todo revisado',
     filtroTodos: 'Todos los campos',
     filtroRevisar: 'Por revisar',
     sinCamposRevisar: 'No hay campos pendientes de revisión.',

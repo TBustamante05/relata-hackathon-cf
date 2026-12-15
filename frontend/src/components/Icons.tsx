@@ -26,3 +26,9 @@ export const IconoReloj = (p: P) => (
 export const IconoPlay = (p: P) => (
   <Icono {...p}><polygon points="6 3 20 12 6 21 6 3" /></Icono>
 );
+export const IconoTick = (p: P) => (
+  <Icono {...p}><polyline points="20 6 9 17 4 12" /></Icono>
+);
+export const IconoAudio = (p: P) => (
+  <Icono {...p}><path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3" /></Icono>
+);
