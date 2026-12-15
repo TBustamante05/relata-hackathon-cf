@@ -37,7 +37,7 @@ def handler(event, context):
         try:
             _transcribe().start_transcription_job(
                 TranscriptionJobName=job_id,
-                LanguageCode="es-CO",
+                LanguageCode=os.environ.get("TRANSCRIBE_LANGUAGE_CODE", "es-US"),
                 Media={"MediaFileUri": f"s3://{os.environ['AUDIO_BUCKET']}/{key}"},
                 OutputBucketName=os.environ["TRANSCRIPTS_BUCKET"],
                 OutputKey=f"{job_id}.json",

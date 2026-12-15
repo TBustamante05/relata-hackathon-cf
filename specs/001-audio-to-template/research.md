@@ -2,17 +2,18 @@
 
 Todas las incertidumbres del Technical Context quedan resueltas aquí.
 
-## R1. Transcripción: Amazon Transcribe es-CO con hablantes
+## R1. Transcripción: Amazon Transcribe es-US con hablantes
 
-- **Decision**: trabajo batch (`StartTranscriptionJob`) con `LanguageCode=es-CO`,
+- **Decision**: trabajo batch (`StartTranscriptionJob`) con `LanguageCode=es-US` (parámetro `TranscribeLanguageCode`),
   `Settings={ShowSpeakerLabels: true, MaxSpeakerLabels: 4}`, salida JSON a
   `s3://<bucket-transcripciones>/<jobId>.json`. El `jobId` de Relata se usa como
   `TranscriptionJobName`.
 - **Rationale**: batch entrega marcas de tiempo por palabra y `audio_segments`/`speaker_labels`.
   Streaming no aporta nada a un flujo de subir-y-esperar.
 - **Alternatives**: Whisper en SageMaker (rompe el principio II y añade operación).
-- **Verificación requerida**: confirmar en la consola de us-east-1 que `es-CO` está disponible
-  para transcripción batch (paso 1 del quickstart).
+- **Verificación realizada (2026-12-14)**: `es-CO` NO existe en Transcribe; el servicio solo acepta
+  `es-ES`, `es-MX` y `es-US` como español. Se elige `es-US` (español de América Latina, el más
+  cercano al colombiano y el mismo de las voces de Polly de la demo). Enmienda: constitución v1.1.0.
 
 ## R2. Normalizar la transcripción para el modelo
 
@@ -110,8 +111,8 @@ Todas las incertidumbres del Technical Context quedan resueltas aquí.
   hispanohablante, p. ej. es-US/es-MX; Polly no ofrece es-CO) a partir de un guion ficticio que
   cubre los campos de las plantillas. El guion se versiona; el MP3 generado NO (se reproduce con el script y está en `.gitignore`).
 - **Rationale**: cumple el principio VI y es reproducible por terceros.
-- **Riesgo**: el acento difiere de es-CO; la transcripción se configura igual en es-CO y se
-  valida en el quickstart.
+- **Riesgo**: el acento difiere del colombiano; la transcripción usa es-US y se valida en el
+  quickstart.
 
 ## R12. Plantillas
 

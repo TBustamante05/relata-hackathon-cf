@@ -14,4 +14,4 @@ capabilities = "CAPABILITY_IAM"
 confirm_changeset = true
 resolve_s3 = true
 # Reemplazar por el ID del perfil de inferencia al que tiene acceso en la consola de Bedrock
-parameter_overrides = "BedrockModelId=us.anthropic.claude-haiku-4-5-20251001-v1:0"
+parameter_overrides = "BedrockModelId=us.anthropic.claude-haiku-4-5-20251001-v1:0 TranscribeLanguageCode=es-US"

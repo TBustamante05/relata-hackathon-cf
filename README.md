@@ -36,7 +36,7 @@ flowchart TD
     L1 -->|"POST prefirmado"| U
     U -->|"2. Sube audio"| S3A[("S3: audios")]
     S3A -->|"evento S3"| L2["Lambda process"]
-    L2 -->|"StartTranscriptionJob es-CO"| TR["Amazon Transcribe"]
+    L2 -->|"StartTranscriptionJob es-US"| TR["Amazon Transcribe"]
     TR -->|"transcripción JSON"| S3T[("S3: transcripciones")]
     U -->|"3. Consulta estado"| AG
     AG --> L3["Lambda get-job"]
@@ -57,7 +57,7 @@ desde el modelo.
 | Servicio | Uso en Relata |
 |---|---|
 | Amazon S3 | Audios, transcripciones, actas y sitio estático |
-| Amazon Transcribe | Audio a texto en es-CO, con marcas de tiempo y hablantes |
+| Amazon Transcribe | Audio a texto en español (es-US), con marcas de tiempo y hablantes |
 | Amazon Bedrock (Claude) | Rellena la plantilla; devuelve confianza, cita y segundo |
 | AWS Lambda | Lógica del backend en Python 3.12 |
 | Amazon API Gateway | API HTTP para el frontend |

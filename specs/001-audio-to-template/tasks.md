@@ -33,7 +33,7 @@ Aplicación web: `backend/src/`, `backend/tests/`, `frontend/src/`, `template.ya
 
 - [X] T001 Crear la estructura de directorios de `backend/src/{create_job,process,get_job,extract,update_field,export,list_templates,common,templates}`, `backend/tests/unit`, `samples/` según plan.md
 - [X] T002 [P] Crear `backend/src/requirements.txt` con boto3 ≥ 1.35 (necesario para `converse`), python-docx y reportlab, y `backend/requirements-dev.txt` con pytest y moto. Debe estar dentro de `backend/src/` porque ese es el `CodeUri` que empaqueta `sam build`
-- [ ] T003 [P] Inicializar el frontend con Vite + React + TypeScript en `frontend/` (package.json, tsconfig, vite.config.ts) y añadir Vitest
+- [X] T003 [P] Inicializar el frontend con Vite + React + TypeScript en `frontend/` (package.json, tsconfig, vite.config.ts) y añadir Vitest
 - [X] T004 [P] Crear `samconfig.toml.example` en la raíz (sin valores sensibles; `samconfig.toml` ya está en `.gitignore`)
 
 ---
@@ -51,8 +51,8 @@ Aplicación web: `backend/src/`, `backend/tests/`, `frontend/src/`, `template.ya
 - [X] T009 [P] Implementar `backend/src/common/http.py`: respuestas JSON, errores en español y cabeceras CORS
 - [X] T010 [P] Crear `backend/src/templates/declaracion-testigo.json` y `backend/src/templates/verificacion-convivencia.json` con los campos descritos en data-model.md (datos ficticios)
 - [X] T011 [P] Crear `samples/guion-demo.txt` (guion ficticio que cubre los campos de `declaracion-testigo`, dejando al menos un campo sin mencionar) y `samples/make_synthetic_audio.py` con Amazon Polly (research R11); el audio generado NO se versiona: añadir `samples/*.mp3` a `.gitignore`
-- [ ] T012 [P] Implementar `frontend/src/services/api.ts` (cliente tipado según `contracts/openapi.yaml`, URL desde `VITE_API_URL`) y `frontend/src/i18n/es.ts` con los textos en español
-- [ ] T013 [P] Crear el esqueleto de `frontend/src/App.tsx` con navegación entre pantallas (subir, resultado) y estilos base en `frontend/src/index.css`
+- [X] T012 [P] Implementar `frontend/src/services/api.ts` (cliente tipado según `contracts/openapi.yaml`, URL desde `VITE_API_URL`) y `frontend/src/i18n/es.ts` con los textos en español
+- [X] T013 [P] Crear el esqueleto de `frontend/src/App.tsx` con navegación entre pantallas (subir, resultado) y estilos base en `frontend/src/index.css`
 
 **Checkpoint**: Base lista; pueden empezar las historias
 
@@ -76,14 +76,14 @@ Aplicación web: `backend/src/`, `backend/tests/`, `frontend/src/`, `template.ya
 - [X] T018 [P] [US1] Implementar `backend/src/common/prompts.py`: prompt de sistema en español de Colombia con reglas (citar literal, no inventar, `null` si no hay evidencia, calibrar `CampoExtraido.confianza` alta/media/baja; si el mismo dato aparece con valores distintos, elegir el más sustentado y bajar la confianza a media o baja) y carga de `contracts/extraction-tool.json` (research R3)
 - [X] T019 [P] [US1] Implementar `backend/src/list_templates/handler.py` para `GET /plantillas`
 - [X] T020 [US1] Implementar `backend/src/create_job/handler.py` para `POST /jobs`: validar `plantillaId`, tipo de audio y nombre; crear el caso con `Caso.estado=SUBIDO`, `Caso.expiraEn` a 7 días; devolver POST prefirmado con `content-length-range` máx. 100 MB (cubre un WAV de 10 min) bajo `audio/<jobId>/` (research R6)
-- [X] T021 [US1] Implementar `backend/src/process/handler.py`: evento S3, extraer `jobId` de la clave, iniciar Transcribe con `LanguageCode=es-CO`, `ShowSpeakerLabels` y `MaxSpeakerLabels=4`, salida al bucket de transcripciones, guardar `Caso.transcripcionKey` (`<jobId>.json`) y pasar `Caso.estado` a `TRANSCRIBIENDO`; ante fallo, `ERROR` con `Caso.error` en español (research R1)
+- [X] T021 [US1] Implementar `backend/src/process/handler.py`: evento S3, extraer `jobId` de la clave, iniciar Transcribe con `LanguageCode=es-US` (es-CO no existe; parámetro `TranscribeLanguageCode`), `ShowSpeakerLabels` y `MaxSpeakerLabels=4`, salida al bucket de transcripciones, guardar `Caso.transcripcionKey` (`<jobId>.json`) y pasar `Caso.estado` a `TRANSCRIBIENDO`; ante fallo, `ERROR` con `Caso.error` en español (research R1)
 - [X] T022 [US1] Implementar `backend/src/extract/handler.py`: leer la transcripción, llamar a Bedrock `converse` con `toolChoice` forzado a `registrar_campos`, temperatura 0, aplicar `common/evidence.py`, guardar `Caso.campos` y pasar `Caso.estado` a `LISTO`; ante fallo, `ERROR` con `Caso.error` en español (research R3, R4)
 - [X] T023 [US1] Implementar `backend/src/get_job/handler.py` para `GET /jobs/{jobId}`: consultar `GetTranscriptionJob`, hacer el update condicional `TRANSCRIBIENDO→EXTRAYENDO` y lanzar `extract` con `InvocationType=Event` solo al ganar; devolver estado, `audioUrl` prefirmada de 1 h y `campos` (research R5, R7)
 - [X] T024 [US1] Implementar `POST /jobs/{jobId}/reintentar` en `backend/src/get_job/handler.py`: solo desde `ERROR` con `Caso.transcripcionKey` existente (409 en otro caso); hace el claim condicional `ERROR→EXTRAYENDO` y relanza `extract` (research R5)
 - [X] T025 [US1] Añadir a `template.yaml` las funciones `list_templates`, `create_job`, `process` (con evento S3 sobre `audio/`), `get_job` y `extract` (timeout 120 s), con IAM de mínimo privilegio por función: `process` (`transcribe:StartTranscriptionJob`, lectura del bucket de audios, escritura en el de transcripciones, DynamoDB); `get_job` (`transcribe:GetTranscriptionJob`, `s3:GetObject` de audios, DynamoDB, `lambda:InvokeFunction` sobre `extract`); `extract` (lectura del bucket de transcripciones, DynamoDB, `bedrock:InvokeModel` sobre el modelo configurado); `create_job` (`s3:PutObject` sobre audios para el POST prefirmado, DynamoDB); rutas de la API; y los outputs `ApiUrl`
-- [ ] T026 [P] [US1] Implementar `frontend/src/pages/UploadPage.tsx`: lista de plantillas, selección de archivo con validación de tipo y tamaño (máx. 100 MB) con mensajes en español, y subida con el POST prefirmado
-- [ ] T027 [P] [US1] Implementar `frontend/src/components/FieldCard.tsx`: valor, insignia de confianza, cita textual, segundo con formato mm:ss, etiqueta discreta del hablante y estado "sin evidencia" cuando no hay valor
-- [ ] T028 [US1] Implementar `frontend/src/pages/ResultPage.tsx`: polling a `GET /jobs/{jobId}` con indicador de avance por estado, recuperación del resultado al volver (jobId en la URL y último `jobId` en localStorage, con try/catch), manejo de `ERROR` con botón de reintento visible solo si el caso tiene transcripción, y lista de `FieldCard`
+- [X] T026 [P] [US1] Implementar `frontend/src/pages/UploadPage.tsx`: lista de plantillas, selección de archivo con validación de tipo y tamaño (máx. 100 MB) con mensajes en español, y subida con el POST prefirmado
+- [X] T027 [P] [US1] Implementar `frontend/src/components/FieldCard.tsx`: valor, insignia de confianza, cita textual, segundo con formato mm:ss, etiqueta discreta del hablante y estado "sin evidencia" cuando no hay valor
+- [X] T028 [US1] Implementar `frontend/src/pages/ResultPage.tsx`: polling a `GET /jobs/{jobId}` con indicador de avance por estado, recuperación del resultado al volver (jobId en la URL y último `jobId` en localStorage, con try/catch), manejo de `ERROR` con botón de reintento visible solo si el caso tiene transcripción, y lista de `FieldCard`
 - [ ] T029 [US1] Despliegue de prueba (`sam build && sam deploy --guided`), generar el audio sintético con `samples/make_synthetic_audio.py`, levantar el frontend local con `npm run dev` y `VITE_API_URL` apuntando a `ApiUrl`, y ejecutar los escenarios 2–4, 9 y 10 del quickstart.md; corregir lo que falle
 
 **Checkpoint**: US1 funciona de punta a punta y se puede demostrar sola
@@ -104,9 +104,9 @@ Aplicación web: `backend/src/`, `backend/tests/`, `frontend/src/`, `template.ya
 
 - [X] T031 [US2] Implementar `backend/src/update_field/handler.py` para `PATCH /jobs/{jobId}/campos/{campoId}` aplicando las reglas de `CampoExtraido.estado`, `CampoExtraido.valor` y `CampoExtraido.valorOriginal` de [data-model.md](./data-model.md); solo permitido con `Caso.estado=LISTO` (409 en otro caso)
 - [X] T032 [US2] Añadir la función `update_field` y su ruta a `template.yaml` con permisos DynamoDB acotados a la tabla `casos`
-- [ ] T033 [P] [US2] Implementar `frontend/src/components/AudioPlayer.tsx`: elemento `<audio>` con `audioUrl` y salto a `currentTime` al pedir verificar un segundo, expuesto por contexto o ref
-- [ ] T034 [US2] Extender `frontend/src/components/FieldCard.tsx` con botón "Verificar" (salta el audio al segundo de la cita) y acciones confirmar, editar y rechazar con estado visible
-- [ ] T035 [US2] Extender `frontend/src/pages/ResultPage.tsx`: reproductor fijo, resaltado de campos de confianza media/baja, filtro "por revisar", contador de pendientes y llamadas a `PATCH`; el editado muestra la cita original
+- [X] T033 [P] [US2] Implementar `frontend/src/components/AudioPlayer.tsx`: elemento `<audio>` con `audioUrl` y salto a `currentTime` al pedir verificar un segundo, expuesto por contexto o ref
+- [X] T034 [US2] Extender `frontend/src/components/FieldCard.tsx` con botón "Verificar" (salta el audio al segundo de la cita) y acciones confirmar, editar y rechazar con estado visible
+- [X] T035 [US2] Extender `frontend/src/pages/ResultPage.tsx`: reproductor fijo, resaltado de campos de confianza media/baja, filtro "por revisar", contador de pendientes y llamadas a `PATCH`; el editado muestra la cita original
 - [ ] T036 [US2] Ejecutar los escenarios 5–7 del quickstart.md en el despliegue y corregir lo que falle
 
 **Checkpoint**: US1 y US2 funcionan; el flujo de revisión está completo
@@ -122,7 +122,7 @@ Aplicación web: `backend/src/`, `backend/tests/`, `frontend/src/`, `template.ya
 - [X] T037 [P] [US3] Implementar `backend/src/export/render.py`: generar `.docx` con python-docx y `.pdf` con reportlab usando el valor vigente de `CampoExtraido.valor` por `CampoExtraido.estado` (`rechazado` → vacío; `editado` sin cita → "ingresado manualmente"; `propuesto` → solo si el llamador indica `incluirSinConfirmar` y marcado "(sin confirmar)", si no queda vacío) y calcular los conteos sin confirmar y sin evidencia
 - [X] T038 [US3] Implementar `backend/src/export/handler.py` para `POST /jobs/{jobId}/exportar`: validar `formato`, guardar en el bucket de actas bajo `acta/<jobId>/` y devolver URL prefirmada de 1 h con el objeto `pendientes` (FR-014)
 - [X] T039 [US3] Añadir la función `export` y su ruta a `template.yaml` con permisos de lectura de la tabla y escritura del bucket de actas
-- [ ] T040 [US3] Implementar `frontend/src/components/ExportDialog.tsx`: elegir Word o PDF, mostrar la advertencia de pendientes con las opciones "Exportar de todas formas" (envía `incluirSinConfirmar`) y "Volver a revisar", y descargar; integrarlo en `frontend/src/pages/ResultPage.tsx`
+- [X] T040 [US3] Implementar `frontend/src/components/ExportDialog.tsx`: elegir Word o PDF, mostrar la advertencia de pendientes con las opciones "Exportar de todas formas" (envía `incluirSinConfirmar`) y "Volver a revisar", y descargar; integrarlo en `frontend/src/pages/ResultPage.tsx`
 - [ ] T041 [US3] Ejecutar el escenario 8 del quickstart.md; si el empaquetado de python-docx o reportlab falla y no hay tiempo, dejar solo Word y anotarlo en el README
 
 **Checkpoint**: Las tres historias funcionan de extremo a extremo
@@ -133,10 +133,10 @@ Aplicación web: `backend/src/`, `backend/tests/`, `frontend/src/`, `template.ya
 
 **Purpose**: Hosting público, entrega y verificación de la constitución
 
-- [ ] T042 Añadir a `template.yaml` el bucket privado del sitio, CloudFront con OAC, redirección a HTTPS, fallback 403/404 → `index.html` y outputs `SiteUrl` y nombre del bucket (research R8)
-- [ ] T043 Construir el frontend con `VITE_API_URL`, publicarlo con `aws s3 sync` e invalidar CloudFront; verificar el escenario 1 del quickstart.md
-- [ ] T044 [P] Revisar `template.yaml`: mínimo privilegio por función, buckets privados y cifrados, ningún secreto ni ID de cuenta literal
-- [ ] T045 [P] Verificación de constitución del quickstart.md (sección 6): sin secretos ni audios (ni siquiera el sintético) en el diff y todo campo con valor trae `cita` y `timestampSegundos`
+- [X] T042 Añadir a `template.yaml` el bucket privado del sitio, CloudFront con OAC, redirección a HTTPS, fallback 403/404 → `index.html` y outputs `SiteUrl` y nombre del bucket (research R8)
+- [X] T043 Construir el frontend con `VITE_API_URL`, publicarlo con `aws s3 sync` e invalidar CloudFront; verificar el escenario 1 del quickstart.md
+- [X] T044 [P] Revisar `template.yaml`: mínimo privilegio por función, buckets privados y cifrados, ningún secreto ni ID de cuenta literal
+- [X] T045 [P] Verificación de constitución del quickstart.md (sección 6): sin secretos ni audios (ni siquiera el sintético) en el diff y todo campo con valor trae `cita` y `timestampSegundos`
 - [ ] T046 Ejecutar el recorrido completo de los 10 escenarios del quickstart.md con el audio sintético sobre la URL pública, registrando los tiempos de SC-001 (procesamiento), SC-004 (verificar un campo) y SC-006 (flujo completo), y una prueba de usabilidad con una persona no técnica para SC-005
 - [ ] T047 [P] Actualizar `README.md`: reemplazar las URL de demo y video, quitar la nota de estado y confirmar que los pasos de despliegue coinciden con lo probado
 
@@ -212,6 +212,6 @@ principio III de la constitución.
 ## Notes
 
 - [P] = archivos distintos, sin dependencias pendientes.
-- Confirmar el acceso a Bedrock y la disponibilidad de `es-CO` antes de T029 (quickstart, prerrequisitos).
+- Confirmar el acceso a Bedrock y el idioma de Transcribe (`es-US`, ver research R1) antes de T029 (quickstart, prerrequisitos).
 - Hacer commit tras cada tarea o grupo lógico.
 - Audio de la demo: solo el sintético; nunca audios reales en el repo.

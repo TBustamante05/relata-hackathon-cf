@@ -14,7 +14,7 @@ def aws(monkeypatch):
     for k, v in {
         "AWS_DEFAULT_REGION": "us-east-1", "AWS_ACCESS_KEY_ID": "x", "AWS_SECRET_ACCESS_KEY": "x",
         "TABLE_NAME": "casos", "AUDIO_BUCKET": "audio-b", "TRANSCRIPTS_BUCKET": "trans-b",
-        "ACTAS_BUCKET": "actas-b", "MODEL_ID": "modelo", "EXTRACT_FUNCTION_NAME": "extract-fn",
+        "ACTAS_BUCKET": "actas-b", "MODEL_ID": "modelo", "TRANSCRIBE_LANGUAGE_CODE": "es-US", "EXTRACT_FUNCTION_NAME": "extract-fn",
     }.items():
         monkeypatch.setenv(k, v)
     with mock_aws():
@@ -194,7 +194,7 @@ def test_process_inicia_transcribe_una_vez(aws, monkeypatch):
     pr.handler(ev, None)  # reintento del evento S3: se ignora, el caso ya no está SUBIDO
     assert len(llamadas) == 1
     k = llamadas[0]
-    assert k["LanguageCode"] == "es-CO" and k["TranscriptionJobName"] == job
+    assert k["LanguageCode"] == "es-US" and k["TranscriptionJobName"] == job
     assert k["Settings"] == {"ShowSpeakerLabels": True, "MaxSpeakerLabels": 4}
     caso = db.obtener(job)
     assert caso["estado"] == "TRANSCRIBIENDO" and caso["transcripcionKey"] == f"{job}.json"

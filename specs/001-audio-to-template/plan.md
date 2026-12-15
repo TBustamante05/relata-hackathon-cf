@@ -5,7 +5,7 @@
 ## Summary
 
 El investigador sube un audio y elige una plantilla. Un pipeline AWS sin servidores lo
-transcribe (Amazon Transcribe, es-CO, con marcas de tiempo), extrae cada campo con un modelo
+transcribe (Amazon Transcribe, es-US, con marcas de tiempo), extrae cada campo con un modelo
 Claude en Amazon Bedrock (salida forzada vía tool use) y **valida en código** que cada cita
 exista literalmente en la transcripción antes de mostrarla. El frontend React hace polling,
 muestra valor, confianza, cita y segundo por campo, reproduce el audio desde ese segundo,
@@ -47,7 +47,7 @@ sin audios reales en el repo; secretos solo en entorno/SSM
 | II. AWS-native | PASS | S3, Lambda, API Gateway, Transcribe, Bedrock, DynamoDB + CloudFront (gestionado) para HTTPS del sitio. |
 | III. Trazabilidad (NO NEGOCIABLE) | PASS | Esquema exige `cita` + `timestamp`; la Lambda `extract` verifica la cita contra la transcripción y recalcula el segundo desde la transcripción, no del modelo (ver research.md R4). |
 | IV. El humano decide | PASS | Todo campo nace `propuesto`; endpoint `update-field` para confirmar/editar/rechazar; la exportación advierte pendientes. |
-| V. Español primero | PASS | `es-CO` en Transcribe; prompts y UI en español. |
+| V. Español primero | PASS | `es-US` en Transcribe (es-CO no existe; ver constitución v1.1.0); prompts y UI en español. |
 | VI. Sin datos sensibles | PASS | Audio sintético; sin credenciales en repo; modelo/IDs por parámetros SAM/SSM; audios con expiración de 7 días. |
 | VII. Simplicidad reproducible | PASS | Un `template.yaml` SAM, un `README` con despliegue. |
 

@@ -5,7 +5,7 @@ flowchart TD
     L1 -->|"URL prefirmada"| U
     U -->|"2. Sube audio directo"| S3A[("S3: audios")]
     S3A -->|"evento S3"| L2["Lambda process"]
-    L2 -->|"StartTranscriptionJob es-CO"| TR["Amazon Transcribe"]
+    L2 -->|"StartTranscriptionJob es-US"| TR["Amazon Transcribe"]
     TR -->|"transcript JSON"| S3T[("S3: transcripciones")]
     U -->|"3. Poll estado/resultado"| AG
     AG --> L3["Lambda get-job"]

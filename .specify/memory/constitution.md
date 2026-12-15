@@ -44,9 +44,11 @@ La IA propone y marca su nivel de confianza; el investigador revisa y confirma.
 Razón: la responsabilidad sobre la información recae en la persona, no en el modelo.
 
 ### V. Español primero
-La interfaz, los prompts y la transcripción MUST estar en español de Colombia (es-CO).
+La interfaz, los prompts y la transcripción MUST estar en español, orientado a Colombia.
 
-- Amazon Transcribe se configura con el código de idioma `es-CO`.
+- Amazon Transcribe se configura con el español de Amazon Transcribe más cercano al colombiano.
+  Se prefiere `es-CO` si el servicio lo ofrece; como no lo ofrece (verificado el 2026-12-14),
+  se usa `es-US` (español de América Latina). El código es un parámetro del despliegue.
 - Los prompts a Bedrock se redactan en español y las salidas se esperan en español.
 - Todo texto visible al usuario MUST estar en español; el código y los identificadores
   MAY estar en inglés.
@@ -101,4 +103,10 @@ Esta constitución prevalece sobre cualquier otra práctica del proyecto.
 - **Cumplimiento**: toda revisión de PR y todo plan MUST verificar el cumplimiento. El principio III
   no admite excepciones; las desviaciones de los demás MUST justificarse y documentarse.
 
-**Version**: 1.0.0 | **Ratified**: 2026-12-14 | **Last Amended**: 2026-12-14
+**Version**: 1.1.0 | **Ratified**: 2026-12-14 | **Last Amended**: 2026-12-14
+
+### Historial de enmiendas
+
+- **1.1.0 (2026-12-14)**: principio V. Amazon Transcribe no ofrece `es-CO` (solo `es-ES`, `es-MX`
+  y `es-US`); se sustituye por el español más cercano disponible, hoy `es-US`, configurable por
+  parámetro. Impacto: plan.md, research R1/R11, quickstart, T021, README y docs/ARCHITECTURE.md.

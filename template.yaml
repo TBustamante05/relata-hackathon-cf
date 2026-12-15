@@ -7,6 +7,11 @@ Parameters:
     Type: String
     Default: us.anthropic.claude-haiku-4-5-20251001-v1:0
     Description: ID del modelo o perfil de inferencia de Bedrock (el acceso debe estar concedido en la consola)
+  TranscribeLanguageCode:
+    Type: String
+    Default: es-US
+    AllowedValues: [es-US, es-MX, es-ES]
+    Description: Idioma de Amazon Transcribe. es-CO no existe en Transcribe; es-US es el español de América Latina más cercano
 
 # Los nombres de bucket se construyen con !Sub (no con !Ref al recurso) para evitar la
 # dependencia circular entre la notificación S3 y las funciones (research R10).
@@ -109,6 +114,64 @@ Resources:
         AttributeName: expiraEn
         Enabled: true
 
+  # ---------------------------------------------------------------- Sitio (frontend)
+  SiteBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault: { SSEAlgorithm: AES256 }
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+
+  SiteOAC:
+    Type: AWS::CloudFront::OriginAccessControl
+    Properties:
+      OriginAccessControlConfig:
+        Name: !Sub relata-sitio-${AWS::StackName}
+        OriginAccessControlOriginType: s3
+        SigningBehavior: always
+        SigningProtocol: sigv4
+
+  SiteDistribution:
+    Type: AWS::CloudFront::Distribution
+    Properties:
+      DistributionConfig:
+        Enabled: true
+        DefaultRootObject: index.html
+        HttpVersion: http2
+        Origins:
+          - Id: sitio
+            DomainName: !GetAtt SiteBucket.RegionalDomainName
+            OriginAccessControlId: !GetAtt SiteOAC.Id
+            S3OriginConfig: { OriginAccessIdentity: '' }
+        DefaultCacheBehavior:
+          TargetOriginId: sitio
+          ViewerProtocolPolicy: redirect-to-https
+          CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6 # Managed-CachingOptimized
+          Compress: true
+        # SPA: rutas desconocidas vuelven a index.html
+        CustomErrorResponses:
+          - { ErrorCode: 403, ResponseCode: 200, ResponsePagePath: /index.html, ErrorCachingMinTTL: 0 }
+          - { ErrorCode: 404, ResponseCode: 200, ResponsePagePath: /index.html, ErrorCachingMinTTL: 0 }
+
+  SiteBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref SiteBucket
+      PolicyDocument:
+        Statement:
+          - Effect: Allow
+            Principal: { Service: cloudfront.amazonaws.com }
+            Action: s3:GetObject
+            Resource: !Sub ${SiteBucket.Arn}/*
+            Condition:
+              StringEquals:
+                AWS:SourceArn: !Sub arn:aws:cloudfront::${AWS::AccountId}:distribution/${SiteDistribution}
+
   # ---------------------------------------------------------------- API
   RelataApi:
     Type: AWS::Serverless::HttpApi
@@ -155,6 +218,9 @@ Resources:
     Properties:
       Handler: process.handler.handler
       Timeout: 30
+      Environment:
+        Variables:
+          TRANSCRIBE_LANGUAGE_CODE: !Ref TranscribeLanguageCode
       Policies:
         - Statement:
             - Effect: Allow
@@ -277,3 +343,12 @@ Outputs:
     Value: !Ref ActasBucket
   TableName:
     Value: !Ref CasosTable
+  SiteUrl:
+    Description: URL pública (HTTPS) del frontend
+    Value: !Sub https://${SiteDistribution.DomainName}
+  SiteBucketName:
+    Description: Bucket donde se publica el frontend (aws s3 sync)
+    Value: !Ref SiteBucket
+  SiteDistributionId:
+    Description: ID de CloudFront (para invalidar la caché tras publicar)
+    Value: !Ref SiteDistribution

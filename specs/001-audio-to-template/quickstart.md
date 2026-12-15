@@ -10,8 +10,8 @@ Guía de validación, no de implementación. Detalles en [data-model.md](./data-
 - AWS CLI v2, AWS SAM CLI, Python 3.12, Node 20+.
 - **Bedrock**: en la consola de Bedrock (us-east-1) solicitar acceso al modelo Claude elegido
   *antes* de desplegar. Anotar el ID del perfil de inferencia (`us.anthropic.claude-…`).
-- Transcribe: confirmar que `es-CO` aparece como idioma de transcripción por lotes en
-  us-east-1. Si no, detenerse y revisar (ver research.md R1).
+- Transcribe: `es-CO` no existe; se usa `es-US` (parámetro `TranscribeLanguageCode`, ver
+  research.md R1).
 
 ## 1. Desplegar el backend
 
