@@ -47,7 +47,7 @@ aws s3 sync dist/ s3://<bucket-del-sitio> --delete
 | 6 | Filtrar "por revisar" | Aparecen todos los de confianza media/baja (SC-003) |
 | 7 | Confirmar, editar y rechazar un campo; recargar | Estados se conservan; el editado mantiene la cita original |
 | 8 | Exportar Word y PDF con campos pendientes | Advertencia con conteos; archivos con valores vigentes |
-| 9 | Subir un `.txt` o un archivo > 100 MB | Mensaje claro en español; no se crea procesamiento |
+| 9 | Subir un `.txt` o un archivo > 10 MB | Mensaje claro en español; no se crea procesamiento |
 | 10 | Dos pestañas haciendo polling al mismo `jobId` | Una sola invocación a Bedrock (revisar logs de `extract`) |
 
 ## 5. Pruebas automáticas

@@ -15,6 +15,15 @@ Parameters:
   AnthropicModelId:
     Type: String
     Default: claude-haiku-5-5
+  MaxCasosDia:
+    Type: Number
+    Default: 30
+    Description: Tope diario (UTC) de casos nuevos y reintentos; protege el gasto de IA y Transcribe.
+  DemoActiva:
+    Type: String
+    Default: 'true'
+    AllowedValues: ['true', 'false']
+    Description: Interruptor de emergencia. 'false' rechaza nuevos casos.
   TranscribeLanguageCode:
     Type: String
     Default: es-US
@@ -36,6 +45,8 @@ Globals:
         TRANSCRIPTS_BUCKET: !Sub relata-transcripciones-${AWS::AccountId}-${AWS::Region}
         ACTAS_BUCKET: !Sub relata-actas-${AWS::AccountId}-${AWS::Region}
         MODEL_ID: !Ref BedrockModelId
+        MAX_CASOS_DIA: !Ref MaxCasosDia
+        DEMO_ACTIVA: !Ref DemoActiva
 
 Resources:
   # ---------------------------------------------------------------- Datos
@@ -192,6 +203,10 @@ Resources:
       DefaultRouteSettings:
         ThrottlingBurstLimit: 10
         ThrottlingRateLimit: 5
+      RouteSettings:
+        'POST /jobs':
+          ThrottlingBurstLimit: 3
+          ThrottlingRateLimit: 1
 
   # ---------------------------------------------------------------- Funciones
   ListTemplatesFn:
@@ -214,7 +229,7 @@ Resources:
               Resource: !Sub arn:aws:s3:::relata-audio-${AWS::AccountId}-${AWS::Region}/audio/*
         - Statement:
             - Effect: Allow
-              Action: dynamodb:PutItem
+              Action: [dynamodb:PutItem, dynamodb:UpdateItem]
               Resource: !GetAtt CasosTable.Arn
       Events:
         Crear:

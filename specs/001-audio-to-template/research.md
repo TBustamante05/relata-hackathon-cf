@@ -66,7 +66,7 @@ Todas las incertidumbres del Technical Context quedan resueltas aquí.
 ## R6. Subida del audio y control de abuso (sitio público sin login)
 
 - **Decision**: `create-job` devuelve una **URL POST prefirmada** (`generate_presigned_post`)
-  con `content-length-range` (máx. 100 MB, para cubrir un WAV de 10 min) y tipo `audio/*`; el objeto se guarda como
+  con `content-length-range` (máx. 10 MB, tope de demostración) y tipo `audio/*`; el objeto se guarda como
   `audio/<jobId>/<archivo>`. Lifecycle S3: audios y transcripciones expiran a los 7 días; TTL
   en DynamoDB a los 7 días. Throttling en la API (p. ej. 5 req/s, ráfaga 10) y `jobId` UUID4.
 - **Rationale**: sin autenticación, el costo de Bedrock/Transcribe es el riesgo principal; el

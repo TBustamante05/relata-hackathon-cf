@@ -9,7 +9,7 @@ from botocore.config import Config
 
 from common import db, http, templates
 
-MAX_BYTES = 100 * 1024 * 1024
+MAX_BYTES = 10 * 1024 * 1024
 EXTENSIONES = {"mp3", "wav", "m4a", "mp4", "ogg", "flac", "webm", "amr"}
 MAX_NOMBRE = 200
 
@@ -26,6 +26,8 @@ def _nombre_seguro(nombre: str) -> str:
 
 @http.api
 def handler(event, context):
+    if os.environ.get("DEMO_ACTIVA", "true").lower() != "true":
+        raise http.HttpError(503, "La demostración está temporalmente desactivada.")
     body = http.cuerpo_json(event)
     plantilla_id = body.get("plantillaId")
     nombre = body.get("nombreArchivo")
@@ -40,6 +42,9 @@ def handler(event, context):
         raise http.HttpError(
             400, "El archivo debe ser de audio (MP3, WAV, M4A, OGG o FLAC). Seleccione otro archivo."
         )
+
+    if not db.consumir_cupo(int(os.environ.get("MAX_CASOS_DIA", "30"))):
+        raise http.HttpError(429, "Se alcanzó el límite diario de la demostración. Intente de nuevo mañana.")
 
     job_id = str(uuid.uuid4())
     key = f"audio/{job_id}/{_nombre_seguro(nombre)}"

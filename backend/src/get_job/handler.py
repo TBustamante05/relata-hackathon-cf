@@ -103,6 +103,8 @@ def _reintentar(job_id: str) -> dict:
         raise http.HttpError(
             409, "Solo se puede reintentar una entrevista con error que ya tenga su transcripción. Suba el audio de nuevo."
         )
+    if not db.consumir_cupo(int(os.environ.get("MAX_CASOS_DIA", "30"))):
+        raise http.HttpError(429, "Se alcanzó el límite diario de la demostración. Intente de nuevo mañana.")
     if not db.transicion(job_id, "ERROR", "EXTRAYENDO", remover=["error"]):
         raise http.HttpError(409, "La entrevista ya se está procesando.")
     _lanzar_extract(job_id)

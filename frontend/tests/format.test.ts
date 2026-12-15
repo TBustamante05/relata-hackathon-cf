@@ -23,8 +23,8 @@ describe('validarArchivo', () => {
   it('rechaza no-audio con mensaje en español', () => {
     expect(validarArchivo({ name: 'notas.txt', type: 'text/plain', size: 10 })).toMatch(/audio/);
   });
-  it('rechaza más de 100 MB', () => {
-    expect(validarArchivo({ ...audio, size: MAX_BYTES + 1 })).toMatch(/100 MB/);
+  it('rechaza más de 10 MB', () => {
+    expect(validarArchivo({ ...audio, size: MAX_BYTES + 1 })).toMatch(/10 MB/);
   });
   it('rechaza archivos vacíos', () => expect(validarArchivo({ ...audio, size: 0 })).toMatch(/vacío/));
   it('deduce el tipo cuando el navegador lo deja vacío (.m4a)', () => {

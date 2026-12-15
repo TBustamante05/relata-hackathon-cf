@@ -65,6 +65,23 @@ def crear_caso(job_id: str, plantilla_id: str, audio_key: str, nombre_archivo: s
     return item
 
 
+def consumir_cupo(limite: int) -> bool:
+    """Tope diario (UTC) de usos de IA/Transcribe. Contador atómico; False si ya se alcanzó `limite`."""
+    clave = "CUPO#" + datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    try:
+        _tabla().update_item(
+            Key={"jobId": clave},
+            UpdateExpression="ADD usos :uno SET expiraEn = :ttl",
+            ConditionExpression="attribute_not_exists(usos) OR usos < :lim",
+            ExpressionAttributeValues={":uno": 1, ":lim": int(limite), ":ttl": int(time.time()) + 2 * 24 * 3600},
+        )
+        return True
+    except ClientError as e:
+        if e.response["Error"]["Code"] == "ConditionalCheckFailedException":
+            return False
+        raise
+
+
 def obtener(job_id: str):
     return _tabla().get_item(Key={"jobId": job_id}).get("Item")
 

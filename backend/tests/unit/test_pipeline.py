@@ -231,3 +231,21 @@ def test_extract_usa_api_de_anthropic_si_hay_key(monkeypatch):
     assert visto["key"] == "sk-ant-prueba"
     assert visto["cuerpo"]["tool_choice"] == {"type": "tool", "name": "registrar_campos"}
     assert visto["cuerpo"]["tools"][0]["input_schema"]["type"] == "object"
+
+
+def test_tope_diario_bloquea_casos_y_reintentos(aws, monkeypatch):
+    from create_job import handler as h
+
+    monkeypatch.setenv("MAX_CASOS_DIA", "2")
+    ev = _evento("POST", "/jobs", body={
+        "plantillaId": "declaracion-testigo", "nombreArchivo": "a.mp3", "contentType": "audio/mpeg"})
+    assert [h.handler(ev, None)["statusCode"] for _ in range(3)] == [201, 201, 429]
+
+
+def test_interruptor_demo_desactivada(aws, monkeypatch):
+    from create_job import handler as h
+
+    monkeypatch.setenv("DEMO_ACTIVA", "false")
+    ev = _evento("POST", "/jobs", body={
+        "plantillaId": "declaracion-testigo", "nombreArchivo": "a.mp3", "contentType": "audio/mpeg"})
+    assert h.handler(ev, None)["statusCode"] == 503

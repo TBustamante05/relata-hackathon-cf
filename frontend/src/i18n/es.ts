@@ -45,7 +45,7 @@ export const es = {
     arrastrar: 'Haz clic para elegir el audio o arrástralo aquí',
     plantilla: 'Plantilla del acta',
     archivo: 'Audio de la entrevista',
-    ayuda: 'MP3, WAV, M4A, OGG o FLAC · máximo 100 MB',
+    ayuda: 'MP3, WAV, M4A, OGG o FLAC · máximo 10 MB',
     iniciar: 'Procesar entrevista',
     subiendo: 'Subiendo audio…',
     subiendoPct: (n: number) => `Subiendo audio… ${n}%`,
@@ -91,7 +91,7 @@ export const es = {
   },
   archivo: {
     tipo: 'El archivo debe ser de audio (MP3, WAV, M4A, OGG o FLAC).',
-    tamano: 'El archivo supera el máximo permitido de 100 MB.',
+    tamano: 'El archivo supera el máximo permitido de 10 MB.',
     vacio: 'El archivo está vacío.',
   },
   estados: {
