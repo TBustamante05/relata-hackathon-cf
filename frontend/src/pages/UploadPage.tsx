@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Recorrido } from '../components/Recorrido';
 import { es } from '../i18n/es';
 import { validarArchivo } from '../lib/format';
 import { ApiError, crearJob, listarPlantillas, subirAudio, type Plantilla } from '../services/api';
@@ -7,17 +8,16 @@ const DEMO_AUDIO = '/demo/entrevista-demo.mp3';
 const DEMO_GUION = '/demo/guion-demo.txt';
 
 interface Props {
-  ultimoJob: string | null;
   onCreado: (jobId: string) => void;
-  onContinuar: (jobId: string) => void;
 }
 
-export function UploadPage({ ultimoJob, onCreado, onContinuar }: Props) {
+export function UploadPage({ onCreado }: Props) {
   const [plantillas, setPlantillas] = useState<Plantilla[] | null>(null);
   const [plantillaId, setPlantillaId] = useState('');
   const [archivo, setArchivo] = useState<File | null>(null);
   const [error, setError] = useState('');
   const [subiendo, setSubiendo] = useState(false);
+  const [pct, setPct] = useState(0);
   const [hayDemo, setHayDemo] = useState(false);
   const [guion, setGuion] = useState('');
 
@@ -50,10 +50,11 @@ export function UploadPage({ ultimoJob, onCreado, onContinuar }: Props) {
     const problema = validarArchivo(audio);
     if (problema) return setError(problema);
     setSubiendo(true);
+    setPct(0);
     setError('');
     try {
       const { jobId, upload } = await crearJob(idPlantilla, audio);
-      await subirAudio(upload, audio);
+      await subirAudio(upload, audio, setPct);
       onCreado(jobId);
     } catch (err) {
       setError(err instanceof ApiError ? err.message : es.errores.generico);
@@ -78,22 +79,30 @@ export function UploadPage({ ultimoJob, onCreado, onContinuar }: Props) {
     }
   }
 
+  const plantilla = plantillas?.find((p) => p.id === plantillaId);
+  const barra = subiendo ? (
+    <div className="subida-barra" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
+      <div className="subida-relleno" style={{ width: `${Math.max(pct, 4)}%` }} />
+      <span>{es.subir.subiendoPct(pct)}</span>
+    </div>
+  ) : null;
+
   return (
     <section>
       <h2>{es.subir.titulo}</h2>
       <p className="subtitulo">{es.subir.subtitulo}</p>
-      {ultimoJob && (
-        <p>
-          <button className="enlace" onClick={() => onContinuar(ultimoJob)}>
-            {es.subir.continuar}
-          </button>
-        </p>
+      <Recorrido actual={0} />
+      {!plantillas && !error && (
+        <div className="esq-tarjeta" aria-busy="true" aria-label={es.subir.cargandoPlantillas}>
+          <div className="esqueleto" style={{ width: '30%', height: 16 }} />
+          <div className="esqueleto" style={{ width: '100%', height: 44, marginTop: 12 }} />
+          <div className="esqueleto" style={{ width: '100%', height: 150, marginTop: 22 }} />
+        </div>
       )}
-      {!plantillas && !error && <p>{es.subir.cargandoPlantillas}</p>}
       {plantillas && (
         <form onSubmit={enviar} className="formulario">
           <label>
-            {es.subir.plantilla}
+            <span className="etiqueta-campo">{es.subir.paso1}</span>
             <select value={plantillaId} onChange={(e) => setPlantillaId(e.target.value)} disabled={subiendo}>
               {plantillas.map((p) => (
                 <option key={p.id} value={p.id}>
@@ -101,9 +110,15 @@ export function UploadPage({ ultimoJob, onCreado, onContinuar }: Props) {
                 </option>
               ))}
             </select>
+            {plantilla && (
+              <small className="plantilla-info">
+                {plantilla.descripcion ? `${plantilla.descripcion} · ` : ''}
+                {es.subir.campos(plantilla.campos.length)}
+              </small>
+            )}
           </label>
           <div>
-            <span className="etiqueta-campo">{es.subir.archivo}</span>
+            <span className="etiqueta-campo">{es.subir.paso2}</span>
             <label className={`zona-subida ${archivo ? 'con-archivo' : ''}`}>
               <span className="zona-icono" aria-hidden="true">
                 {archivo ? '🎧' : '⬆️'}
@@ -119,8 +134,9 @@ export function UploadPage({ ultimoJob, onCreado, onContinuar }: Props) {
             </label>
           </div>
           {error && <p className="error">{error}</p>}
+          {!hayDemo && barra}
           <button type="submit" disabled={subiendo || !archivo || !plantillaId}>
-            {subiendo ? es.subir.subiendo : es.subir.iniciar}
+            {subiendo ? es.subir.subiendoPct(pct) : es.subir.iniciar}
           </button>
         </form>
       )}
@@ -132,6 +148,7 @@ export function UploadPage({ ultimoJob, onCreado, onContinuar }: Props) {
           <button type="button" onClick={probarDemo} disabled={subiendo}>
             {subiendo ? es.subir.demoCargando : es.subir.demoBoton}
           </button>
+          {subiendo && barra}
           {guion && (
             <details>
               <summary>{es.subir.demoGuion}</summary>

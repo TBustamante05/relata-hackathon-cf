@@ -5,7 +5,6 @@ import { Landing } from './pages/Landing';
 import { ResultPage } from './pages/ResultPage';
 import { UploadPage } from './pages/UploadPage';
 
-const CLAVE = 'relata:ultimoJob';
 const RUTA_RESULTADO = /^#\/resultado\/([0-9a-f-]{36})$/i;
 
 type Ruta = { vista: 'landing' } | { vista: 'nueva' } | { vista: 'resultado'; jobId: string };
@@ -17,21 +16,6 @@ function rutaActual(): Ruta {
   if (h === '#/nueva') return { vista: 'nueva' };
   return { vista: 'landing' };
 }
-function leerUltimo(): string | null {
-  try {
-    return localStorage.getItem(CLAVE);
-  } catch {
-    return null;
-  }
-}
-function guardarUltimo(id: string) {
-  try {
-    localStorage.setItem(CLAVE, id);
-  } catch {
-    /* almacenamiento no disponible */
-  }
-}
-
 export default function App() {
   const [ruta, setRuta] = useState<Ruta>(rutaActual());
 
@@ -48,7 +32,6 @@ export default function App() {
     window.location.hash = '#/nueva';
   };
   const irResultado = (id: string) => {
-    guardarUltimo(id);
     window.location.hash = `#/resultado/${id}`;
   };
 
@@ -70,7 +53,7 @@ export default function App() {
         {ruta.vista === 'resultado' ? (
           <ResultPage jobId={ruta.jobId} onNueva={irNueva} />
         ) : (
-          <UploadPage ultimoJob={leerUltimo()} onCreado={irResultado} onContinuar={irResultado} />
+          <UploadPage onCreado={irResultado} />
         )}
       </main>
     </div>

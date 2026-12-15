@@ -2,10 +2,17 @@
 
 > De la entrevista grabada al acta verificable, en minutos.
 
-**Demo en línea:** pendiente `<URL>` · **Video:** pendiente `<URL>`
+**Demo en línea:** https://dq5sgl0ijj2vy.cloudfront.net · **Video:** pendiente `<URL>`
 
-> **Estado:** especificación y diseño completos; implementación en curso. Los pasos de
-> despliegue describen el flujo objetivo y se validarán al terminar el MVP.
+**Probarla sin grabar nada:** abre la demo, entra a *Nueva entrevista* y pulsa
+**«Probar con la demostración»**. Usa una entrevista sintética de 55 segundos con la plantilla
+«Declaración de testigo» (voces de Amazon Polly, datos ficticios). El guion está en
+[`samples/guion-demo.txt`](samples/guion-demo.txt).
+
+> **Estado:** backend y frontend desplegados; Transcribe funciona de punta a punta. La
+> extracción con Bedrock depende de que AWS termine la verificación de la cuenta nueva
+> (cuotas del modelo en 0 al momento de escribir esto); la lógica de extracción, evidencia y
+> exportación está cubierta por 38 pruebas automáticas.
 
 ## El problema
 
@@ -71,10 +78,13 @@ Detalle técnico en [`specs/001-audio-to-template/`](specs/001-audio-to-template
 ## Despliegue
 
 Requisitos: cuenta AWS con credenciales por perfil o variables de entorno (nunca en el repo),
-AWS CLI v2, AWS SAM CLI, Python 3.12 y Node 20+. En la consola de Bedrock (us-east-1) solicita
+AWS CLI v2, AWS SAM CLI, Python 3.12 y Node 20+. Las cuentas nuevas pueden tardar en tener cuota de Bedrock. En la consola de Bedrock (us-east-1) solicita
 acceso al modelo Claude y anota el ID de su perfil de inferencia.
 
 ```bash
+# Audio de demostración (opcional, no se versiona): genera samples/ y frontend/public/demo/
+python samples/make_synthetic_audio.py
+
 # Backend
 sam build
 sam deploy --guided        # BedrockModelId = ID del perfil de inferencia

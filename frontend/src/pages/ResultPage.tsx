@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AudioPlayer, type AudioPlayerHandle } from '../components/AudioPlayer';
+import { EsqueletoCampos } from '../components/Esqueleto';
 import { ExportDialog } from '../components/ExportDialog';
 import { FieldCard, necesitaRevision } from '../components/FieldCard';
+import { Recorrido } from '../components/Recorrido';
 import { es } from '../i18n/es';
 import {
   actualizarCampo,
@@ -18,24 +20,72 @@ import {
 const INTERVALO_MS = 3000;
 const EN_CURSO = ['SUBIDO', 'TRANSCRIBIENDO', 'TRANSCRITO', 'EXTRAYENDO'];
 
-const ETAPAS: { clave: string; texto: string }[] = [
-  { clave: 'SUBIDO', texto: 'Audio recibido' },
-  { clave: 'TRANSCRIBIENDO', texto: 'Transcripción' },
-  { clave: 'EXTRAYENDO', texto: 'Extracción' },
-  { clave: 'LISTO', texto: 'Revisión' },
-];
+const ETAPAS = ['SUBIDO', 'TRANSCRIBIENDO', 'EXTRAYENDO', 'LISTO'] as const;
+const AVANCE: Record<string, number> = { SUBIDO: 8, TRANSCRIBIENDO: 38, TRANSCRITO: 66, EXTRAYENDO: 76, LISTO: 100 };
 
-function Etapas({ estado }: { estado: string }) {
-  const actual = Math.max(0, ETAPAS.findIndex((e) => e.clave === (estado === 'TRANSCRITO' ? 'EXTRAYENDO' : estado)));
+function mmss(seg: number) {
+  return `${Math.floor(seg / 60)}:${String(seg % 60).padStart(2, '0')}`;
+}
+
+function Progreso({ estado }: { estado: string }) {
+  const [seg, setSeg] = useState(0);
+  useEffect(() => {
+    const t = setInterval(() => setSeg((n) => n + 1), 1000);
+    return () => clearInterval(t);
+  }, []);
+  const clave = estado === 'TRANSCRITO' ? 'EXTRAYENDO' : estado;
+  const actual = Math.max(0, ETAPAS.indexOf(clave as (typeof ETAPAS)[number]));
+  const detalle = es.etapas[ETAPAS[actual]].detalle;
   return (
-    <ol className="etapas">
-      {ETAPAS.map((e, i) => (
-        <li key={e.clave} className={`etapa ${i < actual ? 'hecha' : i === actual ? 'activa' : ''}`}>
-          <span className="punto">{i < actual ? '✓' : i + 1}</span>
-          {e.texto}
-        </li>
-      ))}
-    </ol>
+    <div className="progreso-caja" role="status" aria-live="polite">
+      <ol className="etapas">
+        {ETAPAS.map((c, i) => (
+          <li key={c} className={`etapa ${i < actual ? 'hecha' : i === actual ? 'activa' : ''}`}>
+            <span className="punto">{i < actual ? '✓' : i + 1}</span>
+            {es.etapas[c].texto}
+          </li>
+        ))}
+      </ol>
+      <div className="barra-avance" aria-hidden="true">
+        <div className="barra-avance-relleno" style={{ width: `${AVANCE[estado] ?? 8}%` }} />
+      </div>
+      <p className="progreso-detalle">{detalle}</p>
+      <p className="progreso-nota">
+        {es.progreso.transcurrido(mmss(seg))} · {es.progreso.tipico} {es.progreso.espera}
+      </p>
+    </div>
+  );
+}
+
+function GuiaRevision() {
+  const [visible, setVisible] = useState(() => localStorage.getItem('relata.guia') !== 'oculta');
+  if (!visible) return null;
+  return (
+    <div className="guia">
+      <div className="guia-cab">
+        <strong>{es.guia.titulo}</strong>
+        <button
+          className="enlace"
+          onClick={() => {
+            localStorage.setItem('relata.guia', 'oculta');
+            setVisible(false);
+          }}
+        >
+          {es.guia.entendido}
+        </button>
+      </div>
+      <ol>
+        {es.guia.pasos.map((p, i) => (
+          <li key={p.titulo}>
+            <span className="rec-num">{i + 1}</span>
+            <div>
+              <strong>{p.titulo}</strong>
+              <span>{p.texto}</span>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
   );
 }
 
@@ -116,7 +166,13 @@ export function ResultPage({ jobId, onNueva }: { jobId: string; onNueva: () => v
         <button onClick={onNueva}>{es.resultado.nueva}</button>
       </section>
     );
-  if (!caso) return <p>{es.estados.SUBIDO}</p>;
+  if (!caso)
+    return (
+      <section aria-busy="true">
+        <div className="esqueleto" style={{ width: '40%', height: 30, marginBottom: 18 }} />
+        <EsqueletoCampos n={3} />
+      </section>
+    );
 
   const sinConfirmar = campos.filter((c) => c.estado === 'propuesto').length;
   const visibles = soloRevisar ? campos.filter(necesitaRevision) : campos;
@@ -136,10 +192,11 @@ export function ResultPage({ jobId, onNueva }: { jobId: string; onNueva: () => v
       {aviso && <p className="error">{aviso}</p>}
 
       {EN_CURSO.includes(caso.estado) && (
-        <div className="progreso-caja" role="status">
-          <Etapas estado={caso.estado} />
-          <p>{es.estados[caso.estado]}</p>
-        </div>
+        <>
+          <Recorrido actual={1} />
+          <Progreso estado={caso.estado} />
+          <EsqueletoCampos n={3} />
+        </>
       )}
 
       {caso.estado === 'ERROR' && (
@@ -155,6 +212,7 @@ export function ResultPage({ jobId, onNueva }: { jobId: string; onNueva: () => v
 
       {caso.estado === 'LISTO' && plantilla && (
         <>
+          <GuiaRevision />
           {caso.audioUrl && (
             <div className="reproductor-fijo">
               <AudioPlayer ref={player} src={caso.audioUrl} />

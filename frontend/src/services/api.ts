@@ -95,17 +95,21 @@ export const crearJob = (plantillaId: string, archivo: File) =>
   });
 
 /** POST multipart a S3: los campos prefirmados primero y `file` al final. */
-export async function subirAudio(upload: UploadPost, archivo: File): Promise<void> {
-  const form = new FormData();
-  Object.entries(upload.fields).forEach(([k, v]) => form.append(k, v));
-  form.append('file', archivo);
-  let resp: Response;
-  try {
-    resp = await fetch(upload.url, { method: 'POST', body: form });
-  } catch {
-    throw new ApiError(0, es.errores.subida);
-  }
-  if (!resp.ok) throw new ApiError(resp.status, es.errores.subida);
+export function subirAudio(upload: UploadPost, archivo: File, onProgreso?: (porcentaje: number) => void): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const form = new FormData();
+    Object.entries(upload.fields).forEach(([k, v]) => form.append(k, v));
+    form.append('file', archivo);
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', upload.url);
+    xhr.upload.onprogress = (e) => {
+      if (e.lengthComputable) onProgreso?.(Math.round((e.loaded / e.total) * 100));
+    };
+    xhr.onload = () =>
+      xhr.status >= 200 && xhr.status < 300 ? resolve() : reject(new ApiError(xhr.status, es.errores.subida));
+    xhr.onerror = () => reject(new ApiError(0, es.errores.subida));
+    xhr.send(form);
+  });
 }
 
 export const obtenerJob = (jobId: string) => pedir<Caso>(`/jobs/${jobId}`);
