@@ -141,21 +141,28 @@ export function UploadPage({ onCreado }: Props) {
         </form>
       )}
       {plantillas && hayDemo && (
-        <div className="demo-caja">
-          <h3>{es.subir.demoTitulo}</h3>
-          <p>{es.subir.demoTexto}</p>
-          <audio controls preload="none" src={DEMO_AUDIO} className="reproductor" />
-          <button type="button" onClick={probarDemo} disabled={subiendo}>
-            {subiendo ? es.subir.demoCargando : es.subir.demoBoton}
-          </button>
-          {subiendo && barra}
-          {guion && (
-            <details>
-              <summary>{es.subir.demoGuion}</summary>
-              <pre className="guion">{guion}</pre>
-            </details>
-          )}
-        </div>
+        <details className="demo-caja">
+          <summary>
+            <span>
+              <strong>{es.subir.demoTitulo}</strong>
+              <small>{es.subir.demoResumen}</small>
+            </span>
+          </summary>
+          <div className="demo-cuerpo">
+            <p>{es.subir.demoTexto}</p>
+            <audio controls preload="none" src={DEMO_AUDIO} className="reproductor" />
+            <button type="button" onClick={probarDemo} disabled={subiendo}>
+              {subiendo ? es.subir.demoCargando : es.subir.demoBoton}
+            </button>
+            {subiendo && barra}
+            {guion && (
+              <details>
+                <summary>{es.subir.demoGuion}</summary>
+                <pre className="guion">{guion}</pre>
+              </details>
+            )}
+          </div>
+        </details>
       )}
       {!plantillas && error && <p className="error">{error}</p>}
     </section>

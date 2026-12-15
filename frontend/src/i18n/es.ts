@@ -58,6 +58,7 @@ export const es = {
     sinArchivo: 'Seleccione un archivo de audio.',
     demoTitulo: '¿No tienes un audio a la mano?',
     demoTexto: 'Prueba Relata con una entrevista de demostración de 1 minuto, con voz sintética y datos ficticios. Usa la plantilla «Declaración de testigo».',
+    demoResumen: 'Despliega para probar con una entrevista de ejemplo de 1 minuto',
     demoBoton: 'Probar con la demostración',
     demoCargando: 'Preparando la demostración…',
     demoGuion: 'Ver el guion (para grabar tu propia versión)',
