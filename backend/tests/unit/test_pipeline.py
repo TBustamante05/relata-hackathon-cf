@@ -198,3 +198,36 @@ def test_process_inicia_transcribe_una_vez(aws, monkeypatch):
     assert k["Settings"] == {"ShowSpeakerLabels": True, "MaxSpeakerLabels": 4}
     caso = db.obtener(job)
     assert caso["estado"] == "TRANSCRIBIENDO" and caso["transcripcionKey"] == f"{job}.json"
+
+
+def test_extract_usa_api_de_anthropic_si_hay_key(monkeypatch):
+    """Con ANTHROPIC_API_KEY se llama a la API directa con la herramienta forzada, no a Bedrock."""
+    import io
+    import json as _json
+    from extract import handler as ext
+
+    visto = {}
+
+    class Resp(io.BytesIO):
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+    def falso_urlopen(req, timeout=None):
+        visto["url"] = req.full_url
+        visto["key"] = req.headers.get("X-api-key")
+        visto["cuerpo"] = _json.loads(req.data)
+        salida = {"content": [{"type": "tool_use", "name": "registrar_campos", "input": {"campos": []}}]}
+        return Resp(_json.dumps(salida).encode())
+
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-ant-prueba")
+    monkeypatch.setattr(ext.urllib.request, "urlopen", falso_urlopen)
+    monkeypatch.setattr(ext, "_bedrock", lambda: (_ for _ in ()).throw(AssertionError("no debe usar Bedrock")))
+
+    assert ext._llamar_anthropic("hola") == {"campos": []}
+    assert visto["url"] == "https://api.anthropic.com/v1/messages"
+    assert visto["key"] == "sk-ant-prueba"
+    assert visto["cuerpo"]["tool_choice"] == {"type": "tool", "name": "registrar_campos"}
+    assert visto["cuerpo"]["tools"][0]["input_schema"]["type"] == "object"

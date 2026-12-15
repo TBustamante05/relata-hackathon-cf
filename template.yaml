@@ -7,6 +7,14 @@ Parameters:
     Type: String
     Default: us.anthropic.claude-haiku-4-5-20251001-v1:0
     Description: ID del modelo o perfil de inferencia de Bedrock (el acceso debe estar concedido en la consola)
+  AnthropicApiKey:
+    Type: String
+    NoEcho: true
+    Default: ''
+    Description: API key de Anthropic (opcional). Si se da, la extracción usa la API directa en vez de Bedrock.
+  AnthropicModelId:
+    Type: String
+    Default: claude-haiku-5-5
   TranscribeLanguageCode:
     Type: String
     Default: es-US
@@ -255,6 +263,10 @@ Resources:
       # Sin reintentos automáticos: evita llamadas duplicadas (y costo) a Bedrock.
       EventInvokeConfig:
         MaximumRetryAttempts: 0
+      Environment:
+        Variables:
+          ANTHROPIC_API_KEY: !Ref AnthropicApiKey
+          ANTHROPIC_MODEL_ID: !Ref AnthropicModelId
       Policies:
         - Statement:
             - Effect: Allow
