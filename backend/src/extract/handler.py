@@ -47,7 +47,6 @@ def _llamar_anthropic(mensaje: str) -> dict | None:
     cuerpo = {
         "model": os.environ.get("ANTHROPIC_MODEL_ID", "claude-haiku-5-5"),
         "max_tokens": 4096,
-        "temperature": 0,
         "system": prompts.SISTEMA,
         "messages": [{"role": "user", "content": mensaje}],
         "tools": [{"name": spec["name"], "description": spec["description"], "input_schema": spec["inputSchema"]["json"]}],
